@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>My Little Archive | わたしだけの記録ノート</title>
+
+  <!-- PWA / Smartphone Home Screen Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="My Archive" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#FAF9F6" />
+
+  <!-- Inline SVG Favicon & Apple Touch Icon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%23F4EBE6'/%3E%3Cpath d='M32 28h36a6 6 0 0 1 6 6v38a6 6 0 0 1-6 6H32a6 6 0 0 1-6-6V34a6 6 0 0 1 6-6z' fill='%23FFFFFF' stroke='%238C7A6B' stroke-width='4'/%3E%3Cpath d='M38 42h24M38 54h18M38 66h12' stroke='%23D69F9E' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='66' cy='66' r='10' fill='%23E8A0A8'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='44' fill='%23F4EBE6'/%3E%3Crect x='46' y='42' width='88' height='96' rx='14' fill='%23FFFFFF' stroke='%238C7A6B' stroke-width='6'/%3E%3Cpath d='M64 70h52M64 92h40M64 114h26' stroke='%23D69F9E' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='122' cy='120' r='18' fill='%23E8A0A8'/%3E%3C/svg%3E" />
+
+  <!-- Google Fonts: Zen Maru Gothic & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: '#FAF9F6',
+            sand: '#F2EFE9',
+            espresso: '#3D352E',
+            taupe: '#7A6F66',
+            muted: '#A3988E',
+            blush: '#F7E7E6',
+            blushText: '#A85C5A',
+            peach: '#FAECE1',
+            peachText: '#B06C3E',
+            mist: '#E6F0F5',
+            mistText: '#4A768C',
+            sage: '#E8F2EA',
+            sageText: '#4D7A58',
+            lavender: '#EFEBF5',
+            lavenderText: '#6F5D8C',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'sans-serif'],
+            display: ['"Zen Maru Gothic"', '"Noto Sans JP"', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 4px 20px -2px rgba(61, 53, 46, 0.06)',
+            card: '0 2px 12px -2px rgba(61, 53, 46, 0.05)',
+            float: '0 8px 28px -4px rgba(61, 53, 46, 0.14)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- D3 & TopoJSON for World Map -->
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: #FAF9F6;
+      color: #3D352E;
+      font-family: 'Noto Sans JP', sans-serif;
+      overscroll-behavior-y: none;
+    }
+    .font-display { font-family: 'Zen Maru Gothic', 'Noto Sans JP', sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .safe-pb { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+    .safe-modal-pb { padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)); }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeIn 0.22s ease-out forwards; }
+    #world-map-container svg { touch-action: none; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-blush selection:text-espresso">
+
+  <!-- ==================== AUTH SCREEN ==================== -->
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-5">
+    <div class="w-full max-w-sm bg-white rounded-[28px] p-8 shadow-soft border border-stone-100 text-center animate-fade-in">
+      <div class="w-16 h-16 mx-auto mb-5 rounded-[20px] bg-blush flex items-center justify-center text-blushText">
+        <i data-lucide="book-heart" class="w-8 h-8"></i>
+      </div>
+      <h1 class="font-display text-2xl font-bold tracking-tight text-espresso">My Little Archive</h1>
+      <p class="text-xs text-taupe mt-1.5">わたしだけの記録ノート</p>
+
+      <div class="flex flex-wrap justify-center gap-1.5 mt-5 mb-7">
+        <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-blush text-blushText">欲しいもの</span>
+        <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-peach text-peachText">プレゼント</span>
+        <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-mist text-mistText">旅行・地図</span>
+        <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-sage text-sageText">読みたい本</span>
+        <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-lavender text-lavenderText">日記</span>
+      </div>
+
+      <button id="btn-google-login" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-espresso text-white font-medium text-sm flex items-center justify-center gap-3 hover:opacity-90 active:scale-[0.98] transition shadow-card">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+          <path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/>
+          <path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 0 0 0 10.76l3.98-3.09z"/>
+          <path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+        </svg>
+        <span>Googleアカウントでログイン</span>
+      </button>
+
+      <div id="auth-error" class="hidden mt-3 p-3 rounded-xl bg-red-50 text-red-700 text-xs text-left leading-relaxed"></div>
+
+      <p class="text-[11px] text-taupe leading-relaxed mt-4">
+        ログインすると自分専用のクラウドに自動保存され、<br />スマホとPCの両方から安全に振り返れます。
+      </p>
+
+      <div class="mt-6 pt-5 border-t border-stone-100">
+        <button id="btn-local-mode" type="button" class="text-xs text-muted hover:text-espresso transition underline underline-offset-4">
+          公開前の動作確認（ローカル一時保存で開く）
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP ==================== -->
+  <div id="app-shell" class="hidden min-h-screen safe-pb">
+
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-30 bg-ivory/90 backdrop-blur-md border-b border-stone-200/60">
+      <div class="max-w-2xl mx-auto px-4 pt-3.5 pb-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-2xl bg-blush flex items-center justify-center text-blushText shrink-0">
+              <i data-lucide="book-heart" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <h1 class="font-display text-base font-bold text-espresso leading-tight truncate">My Little Archive</h1>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                <span id="sync-status" class="text-[10px] text-taupe truncate">クラウド同期中</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btn-open-map" type="button" title="世界地図を見る" class="w-9 h-9 rounded-2xl bg-white border border-stone-200/80 flex items-center justify-center text-mistText hover:bg-mist/50 active:scale-95 transition shadow-sm">
+              <i data-lucide="globe-2" class="w-4 h-4"></i>
+            </button>
+            <button id="btn-open-settings" type="button" title="設定・バックアップ" class="w-9 h-9 rounded-2xl bg-white border border-stone-200/80 flex items-center justify-center text-taupe hover:bg-sand active:scale-95 transition shadow-sm">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <div class="mt-3 flex items-center gap-2">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="search-input" type="search" placeholder="キーワード・タグ・相手・ホテルで検索" class="w-full pl-9 pr-3 py-2 rounded-2xl bg-white border border-stone-200/80 text-xs text-espresso placeholder:text-muted focus:outline-none focus:border-taupe transition" />
+          </div>
+          <button id="btn-fav-filter" type="button" title="お気に入りのみ" class="h-9 px-3 rounded-2xl bg-white border border-stone-200/80 text-taupe flex items-center justify-center hover:bg-blush/40 transition shrink-0">
+            <i data-lucide="heart" class="w-4 h-4"></i>
+          </button>
+          <button id="btn-sort-toggle" type="button" title="並び替え" class="h-9 px-3 rounded-2xl bg-white border border-stone-200/80 text-taupe text-xs flex items-center gap-1 hover:bg-sand transition shrink-0">
+            <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i>
+            <span id="sort-label" class="hidden sm:inline">新しい順</span>
+          </button>
+        </div>
+
+        <!-- Category Tabs -->
+        <div id="category-tabs" class="mt-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-2xl mx-auto px-4 pt-3">
+
+      <!-- Price Check Due Notification Banner -->
+      <div id="price-alert-banner" class="hidden mb-3 p-3.5 rounded-2xl bg-blush/80 border border-blushText/15 flex items-center justify-between gap-3 animate-fade-in">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-white flex items-center justify-center text-blushText shrink-0 shadow-sm">
+            <i data-lucide="bell-ring" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-blushText">今月の価格チェック時期です</p>
+            <p id="price-alert-text" class="text-[11px] text-espresso/80 truncate"></p>
+          </div>
+        </div>
+        <button id="btn-view-due-items" type="button" class="px-3 py-1.5 rounded-xl bg-white text-blushText text-[11px] font-semibold shadow-sm shrink-0 hover:bg-ivory transition">確認する</button>
+      </div>
+
+      <!-- Travel Map Quick Banner (shown on Travel tab) -->
+      <div id="travel-map-banner" class="hidden mb-3 p-3.5 rounded-2xl bg-mist/80 border border-mistText/15 flex items-center justify-between gap-3 animate-fade-in">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-white flex items-center justify-center text-mistText shrink-0 shadow-sm">
+            <i data-lucide="map" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <p class="text-xs font-bold text-mistText">世界地図で旅の記録を見る</p>
+            <p id="travel-country-count" class="text-[11px] text-espresso/80">記録した国：0カ国</p>
+          </div>
+        </div>
+        <button id="btn-banner-open-map" type="button" class="px-3 py-1.5 rounded-xl bg-white text-mistText text-[11px] font-semibold shadow-sm shrink-0 hover:bg-ivory transition">地図を開く</button>
+      </div>
+
+      <!-- Sample Data Banner (shown when sample items exist) -->
+      <div id="sample-banner" class="hidden mb-3 px-3.5 py-2.5 rounded-2xl bg-sand border border-stone-200/70 flex items-center justify-between gap-2">
+        <span class="text-[11px] text-taupe">お試しサンプルが表示されています</span>
+        <button id="btn-clear-samples" type="button" class="text-[11px] font-semibold text-blushText hover:underline shrink-0">サンプルだけ削除</button>
+      </div>
+
+      <!-- Tag Chips Bar -->
+      <div id="tag-chips" class="hidden mb-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+
+      <!-- Records Grid -->
+      <div id="records-grid" class="grid grid-cols-2 gap-3"></div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="hidden py-14 px-6 text-center animate-fade-in">
+        <div class="w-14 h-14 mx-auto mb-4 rounded-3xl bg-sand flex items-center justify-center text-taupe">
+          <i data-lucide="sparkles" class="w-6 h-6"></i>
+        </div>
+        <h2 id="empty-title" class="font-display text-base font-bold text-espresso">まだ記録がありません</h2>
+        <p id="empty-desc" class="text-xs text-taupe mt-1.5 leading-relaxed">右下の「＋」ボタンから、お気に入りのものや<br />日々の記録を残してみましょう。</p>
+        <div id="empty-sample-wrap" class="mt-5">
+          <button id="btn-load-samples" type="button" class="px-4 py-2.5 rounded-2xl bg-white border border-stone-200 text-xs font-medium text-espresso shadow-sm hover:bg-sand transition">
+            サンプルデータを1タップで入れてみる
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Floating Add Button -->
+    <button id="btn-add-record" type="button" aria-label="新しい記録を追加" class="fixed right-5 bottom-6 z-30 w-14 h-14 rounded-full bg-espresso text-white shadow-float flex items-center justify-center hover:scale-105 active:scale-95 transition">
+      <i data-lucide="plus" class="w-6 h-6"></i>
+    </button>
+  </div>
+
+  <!-- ==================== CREATE / EDIT MODAL ==================== -->
+  <div id="editor-modal" class="hidden fixed inset-0 z-50 bg-espresso/40 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
+    <div class="w-full max-w-lg bg-ivory rounded-t-[28px] sm:rounded-[28px] max-h-[92vh] flex flex-col shadow-float animate-fade-in">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-stone-200/70 shrink-0">
+        <h2 id="editor-modal-title" class="font-display text-base font-bold text-espresso">新しい記録</h2>
+        <button id="btn-close-editor" type="button" class="w-8 h-8 rounded-full bg-sand flex items-center justify-center text-taupe hover:text-espresso transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="record-form" class="overflow-y-auto px-5 py-4 space-y-4 safe-modal-pb">
+        <input type="hidden" id="field-id" />
+
+        <!-- Category Selector -->
+        <div>
+          <label class="block text-xs font-semibold text-taupe mb-2">カテゴリ</label>
+          <div id="form-category-grid" class="grid grid-cols-5 gap-1.5"></div>
+        </div>
+
+        <!-- Title + Book Cover Search -->
+        <div>
+          <label for="field-title" class="block text-xs font-semibold text-taupe mb-1.5">タイトル <span class="text-blushText">*</span></label>
+          <div class="flex gap-2">
+            <input id="field-title" type="text" required placeholder="アイテム名・本のタイトル・出来事など" class="flex-1 px-3.5 py-2.5 rounded-2xl bg-white border border-stone-200 text-sm text-espresso placeholder:text-muted focus:outline-none focus:border-taupe" />
+            <button id="btn-search-book" type="button" class="hidden px-3 py-2 rounded-2xl bg-sage text-sageText text-xs font-semibold shrink-0 hover:opacity-90 transition flex items-center gap-1">
+              <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+              <span>表紙をさがす</span>
+            </button>
+          </div>
+          <div id="book-search-results" class="hidden mt-2 space-y-1.5 max-h-44 overflow-y-auto"></div>
+        </div>
+
+        <!-- Date (Single or Range for Travel) & Favorite -->
+        <div class="space-y-2.5">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label id="label-field-date" for="field-date" class="block text-xs font-semibold text-taupe mb-1.5">日付</label>
+              <input id="field-date" type="date" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-stone-200 text-xs text-espresso focus:outline-none focus:border-taupe" />
+            </div>
+            <!-- Travel End Date (shown only when travel) -->
+            <div id="wrap-end-date" class="hidden">
+              <label for="field-end-date" class="block text-xs font-semibold text-mistText mb-1.5">終了日（〜何日）</label>
+              <input id="field-end-date" type="date" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-stone-200 text-xs text-espresso focus:outline-none focus:border-taupe" />
+            </div>
+            <!-- Favorite toggle (sits next to date for non-travel) -->
+            <div id="wrap-fav-inline" class="flex items-end">
+              <label class="w-full h-[38px] px-3.5 rounded-2xl bg-white border border-stone-200 flex items-center justify-between cursor-pointer select-none">
+                <span class="text-xs font-medium text-taupe">お気に入り</span>
+                <input id="field-favorite" type="checkbox" class="accent-rose-400 w-4 h-4" />
+              </label>
+            </div>
+          </div>
+          <!-- Favorite row for travel (when 2 date pickers take the row above) -->
+          <div id="wrap-fav-travel" class="hidden">
+            <label class="w-full h-[38px] px-3.5 rounded-2xl bg-white border border-stone-200 flex items-center justify-between cursor-pointer select-none">
+              <span class="text-xs font-medium text-taupe">お気に入りに追加</span>
+              <input id="field-favorite-travel" type="checkbox" class="accent-rose-400 w-4 h-4" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Dynamic Category Fields -->
+        <!-- 1. Wishlist Fields -->
+        <div id="fields-wishlist" class="hidden space-y-3 p-3.5 rounded-2xl bg-blush/35 border border-blush">
+          <div>
+            <label for="field-url" class="block text-[11px] font-semibold text-blushText mb-1">商品ページURL（価格・画像の自動取得＆月1チェック）</label>
+            <div class="flex gap-1.5">
+              <input id="field-url" type="url" placeholder="https://..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs text-espresso focus:outline-none" />
+              <button id="btn-fetch-url-meta" type="button" class="px-3 py-2 rounded-xl bg-blushText text-white text-[11px] font-semibold shrink-0 hover:opacity-90 active:scale-95 transition flex items-center gap-1">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span>価格を取得</span>
+              </button>
+            </div>
+            <p id="url-fetch-status" class="hidden mt-1.5 text-[10px] leading-relaxed"></p>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="field-price" class="block text-[11px] font-semibold text-blushText mb-1">現在の価格（円）</label>
+              <input id="field-price" type="number" inputmode="numeric" placeholder="例：12800" class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs text-espresso focus:outline-none" />
+            </div>
+            <div>
+              <label for="field-wish-status" class="block text-[11px] font-semibold text-blushText mb-1">ステータス</label>
+              <select id="field-wish-status" class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs text-espresso focus:outline-none">
+                <option value="検討中">検討中</option>
+                <option value="ほしい">ほしい</option>
+                <option value="いつか絶対買う">いつか絶対買う</option>
+                <option value="購入済み">購入済み</option>
+              </select>
+            </div>
+          </div>
+          <!-- Target Buy Date (shown when いつか絶対買う) -->
+          <div id="wrap-target-date" class="hidden p-2.5 rounded-xl bg-white/80 border border-blushText/20 animate-fade-in">
+            <label for="field-target-date" class="block text-[11px] font-semibold text-blushText mb-1">目標時期（いつまでに買う？）</label>
+            <input id="field-target-date" type="date" class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs text-espresso focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- 2. Gift Fields -->
+        <div id="fields-gift" class="hidden space-y-3 p-3.5 rounded-2xl bg-peach/45 border border-peach">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="field-recipient" class="block text-[11px] font-semibold text-peachText mb-1">贈りたい相手</label>
+              <input id="field-recipient" type="text" placeholder="例：母、〇〇ちゃん" class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs text-espresso focus:outline-none" />
+            </div>
+            <div>
+              <label for="field-occasion" class="block text-[11px] font-semibold text-peachText mb-1">シーン</label>
+              <input id="field-occasion" type="text" placeholder="例：誕生日、お礼" class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs text-espresso focus:outline-none" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="field-gift-budget" class="block text-[11px] font-semibold text-peachText mb-1">予算目安（円）</label>
+              <input id="field-gift-budget" type="number" inputmode="numeric" placeholder="例：5000" class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs text-espresso focus:outline-none" />
+            </div>
+            <div>
+              <label for="field-gift-url" class="block text-[11px] font-semibold text-peachText mb-1">商品URL</label>
+              <input id="field-gift-url" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs text-espresso focus:outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Travel Fields -->
+        <div id="fields-travel" class="hidden space-y-3 p-3.5 rounded-2xl bg-mist/45 border border-mist">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="field-country" class="block text-[11px] font-semibold text-mistText mb-1">行った国（世界地図に反映）</label>
+              <select id="field-country" class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs text-espresso focus:outline-none"></select>
+            </div>
+            <div>
+              <label for="field-location" class="block text-[11px] font-semibold text-mistText mb-1">都市・エリア</label>
+              <input id="field-location" type="text" placeholder="例：ソウル、京都" class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs text-espresso focus:outline-none" />
+            </div>
+          </div>
+          <div>
+            <label for="field-hotel" class="block text-[11px] font-semibold text-mistText mb-1">泊まったホテル</label>
+            <input id="field-hotel" type="text" placeholder="例：パークハイアット、〇〇旅館" class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs text-espresso focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- 4. Book Fields -->
+        <div id="fields-book" class="hidden space-y-3 p-3.5 rounded-2xl bg-sage/45 border border-sage">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="field-author" class="block text-[11px] font-semibold text-sageText mb-1">著者</label>
+              <input id="field-author" type="text" placeholder="著者名" class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs text-espresso focus:outline-none" />
+            </div>
+            <div>
+              <label for="field-book-status" class="block text-[11px] font-semibold text-sageText mb-1">読書ステータス</label>
+              <select id="field-book-status" class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs text-espresso focus:outline-none">
+                <option value="読みたい">読みたい</option>
+                <option value="読書中">読書中</option>
+                <option value="読了">読了</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Daily Mood Fields -->
+        <div id="fields-daily" class="hidden p-3.5 rounded-2xl bg-lavender/45 border border-lavender">
+          <label class="block text-[11px] font-semibold text-lavenderText mb-2">今日の気分</label>
+          <div id="mood-selector" class="flex items-center justify-between gap-1"></div>
+          <input type="hidden" id="field-mood" value="😊" />
+        </div>
+
+        <!-- Photo / Image Section -->
+        <div>
+          <label class="block text-xs font-semibold text-taupe mb-1.5">写真・商品画像</label>
+          <div class="flex items-center gap-2">
+            <label class="flex-1 py-2.5 px-3 rounded-2xl bg-white border border-dashed border-stone-300 text-xs text-taupe flex items-center justify-center gap-1.5 cursor-pointer hover:bg-sand/50 transition">
+              <i data-lucide="image-plus" class="w-4 h-4"></i>
+              <span>写真を選ぶ（自動圧縮）</span>
+              <input id="field-image-file" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button id="btn-clear-image" type="button" class="hidden px-3 py-2.5 rounded-2xl bg-sand text-xs text-taupe hover:text-espresso transition">削除</button>
+          </div>
+          <input id="field-image-url" type="url" placeholder="または画像URLを貼り付け（https://...）" class="mt-2 w-full px-3.5 py-2 rounded-2xl bg-white border border-stone-200 text-xs text-espresso placeholder:text-muted focus:outline-none focus:border-taupe" />
+          <div id="image-preview-wrap" class="hidden mt-2.5 relative rounded-2xl overflow-hidden bg-sand aspect-[16/10] border border-stone-200/70">
+            <img id="image-preview" src="" alt="プレビュー" class="w-full h-full object-cover" />
+          </div>
+        </div>
+
+        <!-- Tags -->
+        <div>
+          <label for="field-tags" class="block text-xs font-semibold text-taupe mb-1.5">タグ（スペースまたはカンマ区切り）</label>
+          <input id="field-tags" type="text" placeholder="例：北欧 食器 カフェ 2026" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-stone-200 text-xs text-espresso placeholder:text-muted focus:outline-none focus:border-taupe" />
+        </div>
+
+        <!-- Memo -->
+        <div>
+          <label for="field-memo" class="block text-xs font-semibold text-taupe mb-1.5">メモ・感想</label>
+          <textarea id="field-memo" rows="4" placeholder="気になったポイント、思い出、次に買いたい理由など..." class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-stone-200 text-sm text-espresso placeholder:text-muted focus:outline-none focus:border-taupe resize-none"></textarea>
+        </div>
+
+        <!-- Submit Button -->
+        <button id="btn-save-record" type="submit" class="w-full py-3.5 rounded-2xl bg-espresso text-white font-semibold text-sm hover:opacity-90 active:scale-[0.99] transition shadow-card">
+          保存する
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== DETAIL MODAL ==================== -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-espresso/40 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
+    <div class="w-full max-w-lg bg-ivory rounded-t-[28px] sm:rounded-[28px] max-h-[92vh] flex flex-col shadow-float animate-fade-in overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-stone-200/70 shrink-0 bg-ivory">
+        <div id="detail-badge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold"></div>
+        <div class="flex items-center gap-1.5">
+          <button id="btn-detail-fav" type="button" class="w-8 h-8 rounded-full bg-white border border-stone-200 flex items-center justify-center text-taupe hover:text-rose-500 transition">
+            <i data-lucide="heart" class="w-4 h-4"></i>
+          </button>
+          <button id="btn-detail-edit" type="button" class="w-8 h-8 rounded-full bg-white border border-stone-200 flex items-center justify-center text-taupe hover:text-espresso transition">
+            <i data-lucide="pencil" class="w-4 h-4"></i>
+          </button>
+          <button id="btn-detail-delete" type="button" class="w-8 h-8 rounded-full bg-white border border-stone-200 flex items-center justify-center text-taupe hover:text-red-500 transition">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+          <button id="btn-close-detail" type="button" class="w-8 h-8 rounded-full bg-sand flex items-center justify-center text-taupe hover:text-espresso transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="detail-body" class="overflow-y-auto px-5 py-4 space-y-4 safe-modal-pb"></div>
+    </div>
+  </div>
+
+  <!-- ==================== WORLD MAP MODAL (WITH ZOOM & PAN) ==================== -->
+  <div id="map-modal" class="hidden fixed inset-0 z-50 bg-espresso/40 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
+    <div class="w-full max-w-2xl bg-ivory rounded-t-[28px] sm:rounded-[28px] max-h-[92vh] flex flex-col shadow-float animate-fade-in overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-stone-200/70 shrink-0">
+        <div>
+          <h2 class="font-display text-base font-bold text-espresso">旅した世界地図</h2>
+          <p id="map-subtitle" class="text-[11px] text-taupe mt-0.5">ピンチやボタンで拡大・移動できます（ピンク色の国をタップ）</p>
+        </div>
+        <button id="btn-close-map" type="button" class="w-8 h-8 rounded-full bg-sand flex items-center justify-center text-taupe hover:text-espresso transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="overflow-y-auto p-4 space-y-4 safe-modal-pb">
+        <div class="relative w-full rounded-2xl bg-mist/40 border border-mist overflow-hidden min-h-[240px]">
+          <div id="world-map-container" class="w-full min-h-[240px] flex items-center justify-center">
+            <span class="text-xs text-mistText">地図を読み込み中...</span>
+          </div>
+          <!-- Zoom Controls -->
+          <div class="absolute right-2.5 bottom-2.5 flex flex-col gap-1.5 z-10">
+            <button id="btn-map-zoom-in" type="button" aria-label="拡大" class="w-8 h-8 rounded-xl bg-white/95 border border-stone-200 text-espresso shadow-sm flex items-center justify-center hover:bg-sand active:scale-95 transition">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+            </button>
+            <button id="btn-map-zoom-out" type="button" aria-label="縮小" class="w-8 h-8 rounded-xl bg-white/95 border border-stone-200 text-espresso shadow-sm flex items-center justify-center hover:bg-sand active:scale-95 transition">
+              <i data-lucide="minus" class="w-4 h-4"></i>
+            </button>
+            <button id="btn-map-zoom-reset" type="button" aria-label="リセット" class="w-8 h-8 rounded-xl bg-white/95 border border-stone-200 text-taupe shadow-sm flex items-center justify-center hover:bg-sand active:scale-95 transition">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <span id="map-zoom-badge" class="absolute left-2.5 bottom-2.5 px-2 py-0.5 rounded-lg bg-white/85 text-[10px] font-semibold text-mistText pointer-events-none">1.0x</span>
+        </div>
+
+        <!-- Visited Countries Chips -->
+        <div>
+          <p class="text-xs font-semibold text-taupe mb-2">記録した国一覧</p>
+          <div id="visited-countries-chips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Selected Country Trips -->
+        <div id="country-trips-panel" class="hidden p-4 rounded-2xl bg-white border border-stone-200/80 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 id="selected-country-name" class="font-display text-sm font-bold text-espresso"></h3>
+            <span id="selected-country-count" class="text-[11px] text-taupe"></span>
+          </div>
+          <div id="selected-country-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SETTINGS / BACKUP MODAL ==================== -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-espresso/40 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
+    <div class="w-full max-w-md bg-ivory rounded-t-[28px] sm:rounded-[28px] p-5 space-y-4 shadow-float animate-fade-in safe-modal-pb">
+      <div class="flex items-center justify-between pb-2 border-b border-stone-200/70">
+        <h2 class="font-display text-base font-bold text-espresso">アカウント・バックアップ</h2>
+        <button id="btn-close-settings" type="button" class="w-8 h-8 rounded-full bg-sand flex items-center justify-center text-taupe hover:text-espresso transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-white border border-stone-200/80 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p id="settings-user-label" class="text-xs font-bold text-espresso truncate">ログイン中</p>
+          <p id="settings-user-email" class="text-[11px] text-taupe truncate"></p>
+        </div>
+        <button id="btn-logout" type="button" class="px-3 py-1.5 rounded-xl bg-sand text-xs font-medium text-espresso hover:bg-stone-200 transition shrink-0">ログアウト</button>
+      </div>
+
+      <div class="space-y-2">
+        <p class="text-xs font-semibold text-taupe">データバックアップ（JSON）</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-export-json" type="button" class="py-2.5 px-3 rounded-2xl bg-white border border-stone-200 text-xs font-medium text-espresso flex items-center justify-center gap-1.5 hover:bg-sand transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>書き出す</span>
+          </button>
+          <label class="py-2.5 px-3 rounded-2xl bg-white border border-stone-200 text-xs font-medium text-espresso flex items-center justify-center gap-1.5 hover:bg-sand transition cursor-pointer">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            <span>復元する</span>
+            <input id="input-import-json" type="file" accept="application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div class="pt-2 border-t border-stone-200/70 flex items-center justify-between text-[11px] text-taupe">
+        <span>保存件数</span>
+        <span id="settings-record-count" class="font-semibold text-espresso">0 件</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-2xl bg-espresso text-white text-xs font-medium shadow-float max-w-[90vw] text-center"></div>
+
+  <!-- ==================== FIREBASE & APP SCRIPT ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      orderBy
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    // Firebase Configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyAadkLMwbc4kJPktmJ4-A8t5xDqWm4lNJQ",
+      authDomain: "my-little-archive-69ca2.firebaseapp.com",
+      projectId: "my-little-archive-69ca2",
+      storageBucket: "my-little-archive-69ca2.firebasestorage.app",
+      messagingSenderId: "138021441207",
+      appId: "1:138021441207:web:5bd71ba4aa39b6efea4732"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    // Categories Configuration
+    const CATEGORIES = {
+      wishlist: { label: '欲しいもの', short: '欲しい', icon: 'shopping-bag', bg: 'bg-blush', text: 'text-blushText', ring: 'ring-blushText/30' },
+      gift:     { label: 'プレゼント', short: 'ギフト', icon: 'gift', bg: 'bg-peach', text: 'text-peachText', ring: 'ring-peachText/30' },
+      travel:   { label: '旅行', short: '旅行', icon: 'plane', bg: 'bg-mist', text: 'text-mistText', ring: 'ring-mistText/30' },
+      book:     { label: '読みたい本', short: '本', icon: 'book-open', bg: 'bg-sage', text: 'text-sageText', ring: 'ring-sageText/30' },
+      daily:    { label: '日記', short: '日記', icon: 'feather', bg: 'bg-lavender', text: 'text-lavenderText', ring: 'ring-lavenderText/30' }
+    };
+
+    const MOODS = ['😊', '😌', '🥰', '✨', '😴', '🌧️'];
+
+    // Countries list mapped to ISO numeric codes used in world-atlas countries-110m.json
+    const COUNTRIES = [
+      { code: '', name: '選択してください' },
+      { code: '392', name: '日本' },
+      { code: '410', name: '韓国' },
+      { code: '158', name: '台湾' },
+      { code: '764', name: 'タイ' },
+      { code: '704', name: 'ベトナム' },
+      { code: '702', name: 'シンガポール' },
+      { code: '360', name: 'インドネシア（バリ等）' },
+      { code: '344', name: '香港' },
+      { code: '156', name: '中国' },
+      { code: '826', name: 'イギリス' },
+      { code: '250', name: 'フランス' },
+      { code: '380', name: 'イタリア' },
+      { code: '724', name: 'スペイン' },
+      { code: '276', name: 'ドイツ' },
+      { code: '756', name: 'スイス' },
+      { code: '246', name: 'フィンランド' },
+      { code: '752', name: 'スウェーデン' },
+      { code: '208', name: 'デンマーク' },
+      { code: '578', name: 'ノルウェー' },
+      { code: '528', name: 'オランダ' },
+      { code: '056', name: 'ベルギー' },
+      { code: '040', name: 'オーストリア' },
+      { code: '203', name: 'チェコ' },
+      { code: '620', name: 'ポルトガル' },
+      { code: '300', name: 'ギリシャ' },
+      { code: '792', name: 'トルコ' },
+      { code: '840', name: 'アメリカ（ハワイ含む）' },
+      { code: '124', name: 'カナダ' },
+      { code: '484', name: 'メキシコ' },
+      { code: '036', name: 'オーストラリア' },
+      { code: '554', name: 'ニュージーランド' },
+      { code: '784', name: 'アラブ首長国連邦（ドバイ等）' },
+      { code: '818', name: 'エジプト' },
+      { code: '504', name: 'モロッコ' },
+      { code: '076', name: 'ブラジル' },
+      { code: '604', name: 'ペルー' }
+    ];
+
+    // App State
+    let state = {
+      mode: null, // 'cloud' | 'local'
+      user: null,
+      records: [],
+      categoryFilter: 'all',
+      tagFilter: '',
+      searchQuery: '',
+      favOnly: false,
+      dueOnly: false,
+      sortDesc: true,
+      editingCategory: 'wishlist',
+      currentImageData: '',
+      detailRecordId: null,
+      unsubscribe: null,
+      worldAtlasCache: null,
+      mapSvg: null,
+      mapZoom: null
+    };
+
+    const LOCAL_KEY = 'my_little_archive_local_v1';
+
+    // DOM Helpers
+    const $ = (id) => document.getElementById(id);
+    const todayStr = () => new Date().toISOString().slice(0, 10);
+
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatYen(num) {
+      if (num === undefined || num === null || num === '' || isNaN(Number(num))) return '';
+      return '¥' + Number(num).toLocaleString('ja-JP');
+    }
+
+    function formatTravelDateRange(start, end) {
+      if (!start && !end) return '';
+      if (!end || start === end) return start || end;
+      if (start && end && start.slice(0, 4) === end.slice(0, 4)) {
+        return `${start} 〜 ${end.slice(5)}`;
+      }
+      return `${start} 〜 ${end}`;
+    }
+
+    function daysSince(dateStr) {
+      if (!dateStr) return 999;
+      const d = new Date(dateStr + 'T00:00:00');
+      const now = new Date();
+      return Math.floor((now - d) / (1000 * 60 * 60 * 24));
+    }
+
+    function isPriceCheckDue(rec) {
+      if (rec.category !== 'wishlist' || rec.status === '購入済み') return false;
+      if (!rec.url && (!rec.priceHistory || rec.priceHistory.length === 0)) return false;
+      const hist = rec.priceHistory || [];
+      const lastDate = hist.length > 0 ? hist[hist.length - 1].date : (rec.date || '');
+      return daysSince(lastDate) >= 30;
+    }
+
+    function getCountryName(code) {
+      const found = COUNTRIES.find(c => c.code === String(code));
+      return found ? found.name : '';
+    }
+
+    // ==================== URL PRODUCT SCRAPER (BEST-EFFORT VIA CORS PROXY) ====================
+    async function fetchHtmlViaProxy(targetUrl) {
+      const proxies = [
+        async (u) => {
+          const r = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(u)}`);
+          if (!r.ok) throw new Error('allorigins error');
+          const json = await r.json();
+          if (!json.contents) throw new Error('empty contents');
+          return json.contents;
+        },
+        async (u) => {
+          const r = await fetch(`https://corsproxy.io/?${encodeURIComponent(u)}`);
+          if (!r.ok) throw new Error('corsproxy error');
+          return await r.text();
+        }
+      ];
+
+      for (const fn of proxies) {
+        try {
+          const html = await fn(targetUrl);
+          if (html && html.length > 200) return html;
+        } catch (e) {
+          // try next proxy
+        }
+      }
+      throw new Error('blocked');
+    }
+
+    function parsePriceFromHtml(html, baseUrl) {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      let price = null;
+      let title = '';
+      let image = '';
+
+      // 1. OGP Title & Image
+      const ogTitle = doc.querySelector('meta[property="og:title"]')?.content || doc.querySelector('title')?.textContent || '';
+      const ogImage = doc.querySelector('meta[property="og:image"]')?.content || doc.querySelector('meta[name="twitter:image"]')?.content || '';
+      title = ogTitle.trim();
+      if (ogImage) {
+        try { image = new URL(ogImage, baseUrl).href; } catch { image = ogImage; }
+      }
+
+      // 2. JSON-LD (Product / Offer)
+      const ldScripts = doc.querySelectorAll('script[type="application/ld+json"]');
+      for (const sc of ldScripts) {
+        try {
+          const data = JSON.parse(sc.textContent);
+          const findOfferPrice = (obj) => {
+            if (!obj || typeof obj !== 'object') return null;
+            if (Array.isArray(obj)) {
+              for (const item of obj) {
+                const res = findOfferPrice(item);
+                if (res) return res;
+              }
+              return null;
+            }
+            if (obj.price !== undefined && obj.price !== null && obj.price !== '') {
+              const num = Number(String(obj.price).replace(/[^\d.]/g, ''));
+              if (num > 0) return Math.round(num);
+            }
+            if (obj.lowPrice !== undefined && obj.lowPrice !== null) {
+              const num = Number(String(obj.lowPrice).replace(/[^\d.]/g, ''));
+              if (num > 0) return Math.round(num);
+            }
+            if (obj.offers) {
+              const res = findOfferPrice(obj.offers);
+              if (res) return res;
+            }
+            if (obj['@graph']) {
+              const res = findOfferPrice(obj['@graph']);
+              if (res) return res;
+            }
+            return null;
+          };
+          const found = findOfferPrice(data);
+          if (found) { price = found; break; }
+        } catch {
+          // ignore malformed JSON-LD
+        }
+      }
+
+      // 3. Meta tags for price
+      if (!price) {
+        const metaPrice =
+          doc.querySelector('meta[property="product:price:amount"]')?.content ||
+          doc.querySelector('meta[property="og:price:amount"]')?.content ||
+          doc.querySelector('meta[name="twitter:data1"]')?.content ||
+          doc.querySelector('[itemprop="price"]')?.getAttribute('content') ||
+          doc.querySelector('[itemprop="price"]')?.textContent;
+        if (metaPrice) {
+          const num = Number(String(metaPrice).replace(/[^\d.]/g, ''));
+          if (num > 0) price = Math.round(num);
+        }
+      }
+
+      // 4. Fallback regex on visible text (¥12,800 or 12,800円)
+      if (!price) {
+        const text = (doc.body?.textContent || '').replace(/\s+/g, ' ');
+        const match = text.match(/(?:¥|￥)\s*([1-9][0-9,]{2,8})/) || text.match(/([1-9][0-9,]{2,8})\s*円/);
+        if (match) {
+          const num = Number(match[1].replace(/,/g, ''));
+          if (num >= 100 && num <= 50000000) price = num;
+        }
+      }
+
+      return { price, title, image };
+    }
+
+    async function fetchProductInfoFromUrl(url) {
+      const html = await fetchHtmlViaProxy(url);
+      return parsePriceFromHtml(html, url);
+    }
+
+    // ==================== AUTH & SYNC ====================
+    getRedirectResult(auth).catch((err) => {
+      showAuthError(err);
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        state.mode = 'cloud';
+        state.user = user;
+        enterApp();
+        subscribeCloudRecords(user.uid);
+      } else if (state.mode !== 'local') {
+        showAuthScreen();
+      }
+    });
+
+    function showAuthScreen() {
+      if (state.unsubscribe) { state.unsubscribe(); state.unsubscribe = null; }
+      $('auth-screen').classList.remove('hidden');
+      $('app-shell').classList.add('hidden');
+      lucide.createIcons();
+    }
+
+    function showAuthError(err) {
+      const box = $('auth-error');
+      let msg = `ログインできませんでした（${err.code || err.message}）`;
+      if (err.code === 'auth/unauthorized-domain') {
+        msg = 'このドメインがFirebaseの「承認済みドメイン」に登録されていません。Authentication ＞ 設定 ＞ 承認済みドメイン に現在のドメインを追加してください。';
+      } else if (err.code === 'auth/popup-blocked') {
+        msg = 'ポップアップがブロックされました。リダイレクト方式で再試行します。';
+      } else if (err.code === 'auth/popup-closed-by-user') {
+        msg = 'ログイン画面が閉じられました。もう一度お試しください。';
+      }
+      box.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    $('btn-google-login').addEventListener('click', async () => {
+      $('auth-error').classList.add('hidden');
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        if (err.code === 'auth/popup-blocked') {
+          showAuthError(err);
+          try { await signInWithRedirect(auth, provider); } catch (e2) { showAuthError(e2); }
+        } else {
+          showAuthError(err);
+        }
+      }
+    });
+
+    $('btn-local-mode').addEventListener('click', () => {
+      state.mode = 'local';
+      state.user = null;
+      loadLocalRecords();
+      enterApp();
+    });
+
+    function enterApp() {
+      $('auth-screen').classList.add('hidden');
+      $('app-shell').classList.remove('hidden');
+
+      if (state.mode === 'cloud' && state.user) {
+        $('sync-dot').className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+        $('sync-status').textContent = 'クラウド同期中';
+        $('settings-user-label').textContent = state.user.displayName || 'Googleアカウント';
+        $('settings-user-email').textContent = state.user.email || '';
+      } else {
+        $('sync-dot').className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+        $('sync-status').textContent = 'ローカル一時保存モード';
+        $('settings-user-label').textContent = 'ローカル動作確認モード';
+        $('settings-user-email').textContent = 'ブラウザ内にのみ保存されます';
+      }
+
+      renderCategoryTabs();
+      renderAll();
+      lucide.createIcons();
+    }
+
+    function subscribeCloudRecords(uid) {
+      if (state.unsubscribe) state.unsubscribe();
+      const colRef = collection(db, 'users', uid, 'records');
+      const q = query(colRef, orderBy('updatedAt', 'desc'));
+      state.unsubscribe = onSnapshot(q, (snap) => {
+        state.records = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderAll();
+      }, (err) => {
+        console.error(err);
+        $('sync-dot').className = 'w-1.5 h-1.5 rounded-full bg-red-400';
+        $('sync-status').textContent = '権限エラー（ルール確認）';
+        showToast('DB読み取りエラー：Firestoreのセキュリティルールを確認してください');
+      });
+    }
+
+    function loadLocalRecords() {
+      try {
+        const raw = localStorage.getItem(LOCAL_KEY);
+        state.records = raw ? JSON.parse(raw) : [];
+      } catch {
+        state.records = [];
+      }
+    }
+
+    function persistLocalRecords() {
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(state.records));
+    }
+
+    async function saveRecordToStore(record) {
+      if (state.mode === 'cloud' && state.user) {
+        const docRef = doc(db, 'users', state.user.uid, 'records', record.id);
+        await setDoc(docRef, record);
+      } else {
+        const idx = state.records.findIndex(r => r.id === record.id);
+        if (idx >= 0) state.records[idx] = record;
+        else state.records.unshift(record);
+        persistLocalRecords();
+        renderAll();
+      }
+    }
+
+    async function deleteRecordFromStore(id) {
+      if (state.mode === 'cloud' && state.user) {
+        const docRef = doc(db, 'users', state.user.uid, 'records', id);
+        await deleteDoc(docRef);
+      } else {
+        state.records = state.records.filter(r => r.id !== id);
+        persistLocalRecords();
+        renderAll();
+      }
+    }
+
+    // ==================== UI RENDERING ====================
+    function renderCategoryTabs() {
+      const tabs = [
+        { key: 'all', label: 'すべて' },
+        ...Object.entries(CATEGORIES).map(([k, v]) => ({ key: k, label: v.label }))
+      ];
+      $('category-tabs').innerHTML = tabs.map(t => {
+        const active = state.categoryFilter === t.key && !state.dueOnly;
+        return `<button type="button" data-cat="${t.key}" class="cat-tab px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition ${
+          active ? 'bg-espresso text-white shadow-sm' : 'bg-white text-taupe border border-stone-200/80 hover:bg-sand'
+        }">${t.label}</button>`;
+      }).join('');
+
+      document.querySelectorAll('.cat-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.categoryFilter = btn.dataset.cat;
+          state.dueOnly = false;
+          renderCategoryTabs();
+          renderAll();
+        });
+      });
+    }
+
+    function getFilteredRecords() {
+      let list = [...state.records];
+
+      if (state.dueOnly) {
+        list = list.filter(isPriceCheckDue);
+      } else if (state.categoryFilter !== 'all') {
+        list = list.filter(r => r.category === state.categoryFilter);
+      }
+
+      if (state.favOnly) list = list.filter(r => r.favorite);
+      if (state.tagFilter) list = list.filter(r => (r.tags || []).includes(state.tagFilter));
+
+      if (state.searchQuery.trim()) {
+        const q = state.searchQuery.trim().toLowerCase();
+        list = list.filter(r => {
+          const hay = [
+            r.title, r.memo, r.author, r.hotel, r.location,
+            getCountryName(r.countryCode), r.recipient, r.occasion, r.status,
+            ...(r.tags || [])
+          ].join(' ').toLowerCase();
+          return hay.includes(q);
+        });
+      }
+
+      list.sort((a, b) => {
+        const da = a.date || '';
+        const dbDate = b.date || '';
+        if (da !== dbDate) return state.sortDesc ? dbDate.localeCompare(da) : da.localeCompare(dbDate);
+        return state.sortDesc ? (b.updatedAt || 0) - (a.updatedAt || 0) : (a.updatedAt || 0) - (b.updatedAt || 0);
+      });
+
+      return list;
+    }
+
+    function renderAll() {
+      $('settings-record-count').textContent = `${state.records.length} 件`;
+
+      // Price check alert
+      const dueItems = state.records.filter(isPriceCheckDue);
+      if (dueItems.length > 0) {
+        $('price-alert-banner').classList.remove('hidden');
+        $('price-alert-text').textContent = `${dueItems.length}件の欲しいものが前回記録から30日以上経過しています`;
+      } else {
+        $('price-alert-banner').classList.add('hidden');
+      }
+
+      // Travel banner
+      const visitedCodes = new Set(state.records.filter(r => r.category === 'travel' && r.countryCode).map(r => r.countryCode));
+      if (state.categoryFilter === 'travel' && !state.dueOnly) {
+        $('travel-map-banner').classList.remove('hidden');
+        $('travel-country-count').textContent = `記録した国：${visitedCodes.size}カ国`;
+      } else {
+        $('travel-map-banner').classList.add('hidden');
+      }
+
+      // Sample banner
+      const hasSamples = state.records.some(r => r.isSample);
+      $('sample-banner').classList.toggle('hidden', !hasSamples);
+
+      // Tag chips
+      const tagMap = new Map();
+      state.records.forEach(r => (r.tags || []).forEach(t => tagMap.set(t, (tagMap.get(t) || 0) + 1)));
+      const topTags = [...tagMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 15);
+      if (topTags.length > 0) {
+        $('tag-chips').classList.remove('hidden');
+        $('tag-chips').innerHTML = topTags.map(([t]) => {
+          const active = state.tagFilter === t;
+          return `<button type="button" data-tag="${escapeHtml(t)}" class="tag-chip px-2.5 py-1 rounded-full text-[11px] whitespace-nowrap transition ${
+            active ? 'bg-taupe text-white' : 'bg-white border border-stone-200/70 text-taupe hover:bg-sand'
+          }">#${escapeHtml(t)}</button>`;
+        }).join('');
+        document.querySelectorAll('.tag-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.tagFilter = state.tagFilter === btn.dataset.tag ? '' : btn.dataset.tag;
+            renderAll();
+          });
+        });
+      } else {
+        $('tag-chips').classList.add('hidden');
+      }
+
+      // Grid
+      const list = getFilteredRecords();
+      if (list.length === 0) {
+        $('records-grid').innerHTML = '';
+        $('empty-state').classList.remove('hidden');
+        const isFiltered = state.records.length > 0;
+        $('empty-title').textContent = isFiltered ? '条件に合う記録がありません' : 'まだ記録がありません';
+        $('empty-desc').innerHTML = isFiltered
+          ? '検索キーワードや絞り込み条件を変えてみてください。'
+          : '右下の「＋」ボタンから、お気に入りのものや<br />日々の記録を残してみましょう。';
+        $('empty-sample-wrap').classList.toggle('hidden', isFiltered);
+      } else {
+        $('empty-state').classList.add('hidden');
+        $('records-grid').innerHTML = list.map(renderCard).join('');
+        document.querySelectorAll('.record-card').forEach(card => {
+          card.addEventListener('click', () => openDetailModal(card.dataset.id));
+        });
+      }
+
+      lucide.createIcons();
+    }
+
+    function renderCard(r) {
+      const cat = CATEGORIES[r.category] || CATEGORIES.daily;
+      const due = isPriceCheckDue(r);
+
+      let metaHtml = '';
+      if (r.category === 'wishlist') {
+        const priceStr = formatYen(r.price);
+        let diffBadge = '';
+        if (r.priceHistory && r.priceHistory.length >= 2) {
+          const prev = Number(r.priceHistory[r.priceHistory.length - 2].price);
+          const curr = Number(r.priceHistory[r.priceHistory.length - 1].price);
+          const diff = curr - prev;
+          if (diff < 0) diffBadge = `<span class="text-[10px] font-semibold text-emerald-600">▼${formatYen(Math.abs(diff))}</span>`;
+          else if (diff > 0) diffBadge = `<span class="text-[10px] font-semibold text-rose-500">▲${formatYen(diff)}</span>`;
+        }
+        const statusStyle = r.status === 'いつか絶対買う'
+          ? 'bg-blush text-blushText font-semibold'
+          : 'bg-sand text-taupe';
+        metaHtml = `<div class="mt-1.5 space-y-1">
+          <div class="flex items-center flex-wrap gap-1.5">
+            ${priceStr ? `<span class="text-xs font-bold text-espresso">${priceStr}</span>` : ''}
+            ${diffBadge}
+            ${r.status ? `<span class="text-[10px] px-1.5 py-0.5 rounded-md ${statusStyle}">${escapeHtml(r.status)}</span>` : ''}
+          </div>
+          ${(r.status === 'いつか絶対買う' && r.targetDate) ? `<p class="text-[10px] text-blushText font-medium">🎯 ${escapeHtml(r.targetDate)} まで</p>` : ''}
+        </div>`;
+      } else if (r.category === 'gift') {
+        metaHtml = `<div class="mt-1.5 text-[11px] text-peachText font-medium truncate">
+          ${r.recipient ? `To: ${escapeHtml(r.recipient)}` : ''}${r.occasion ? ` · ${escapeHtml(r.occasion)}` : ''}
+        </div>`;
+      } else if (r.category === 'travel') {
+        const country = getCountryName(r.countryCode);
+        const place = [country, r.location].filter(Boolean).join(' / ');
+        metaHtml = `<div class="mt-1.5 space-y-0.5">
+          ${place ? `<p class="text-[11px] text-mistText font-medium truncate">${escapeHtml(place)}</p>` : ''}
+          ${r.hotel ? `<p class="text-[10px] text-taupe truncate">🏨 ${escapeHtml(r.hotel)}</p>` : ''}
+        </div>`;
+      } else if (r.category === 'book') {
+        metaHtml = `<div class="mt-1.5 flex items-center justify-between gap-1">
+          <span class="text-[11px] text-taupe truncate">${escapeHtml(r.author || '')}</span>
+          ${r.status ? `<span class="text-[10px] px-1.5 py-0.5 rounded-md bg-sage text-sageText shrink-0">${escapeHtml(r.status)}</span>` : ''}
+        </div>`;
+      } else if (r.category === 'daily') {
+        metaHtml = r.memo ? `<p class="mt-1.5 text-[11px] text-taupe line-clamp-2 leading-relaxed">${escapeHtml(r.memo)}</p>` : '';
+      }
+
+      const displayDate = r.category === 'travel'
+        ? formatTravelDateRange(r.date, r.endDate)
+        : (r.date || '');
+
+      const imageBlock = r.image
+        ? `<div class="relative aspect-[4/3] bg-sand overflow-hidden">
+             <img src="${escapeHtml(r.image)}" alt="${escapeHtml(r.title)}" loading="lazy" class="w-full h-full object-cover" />
+             ${r.favorite ? `<span class="absolute top-2 right-2 w-6 h-6 rounded-full bg-white/90 flex items-center justify-center text-rose-400 shadow-sm"><i data-lucide="heart" class="w-3.5 h-3.5 fill-current"></i></span>` : ''}
+             ${due ? `<span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-blushText text-white text-[9px] font-bold shadow-sm">価格チェック時期</span>` : ''}
+           </div>`
+        : `<div class="px-3.5 pt-3.5 flex items-center justify-between">
+             <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${cat.bg} ${cat.text}">${cat.short}</span>
+             <div class="flex items-center gap-1">
+               ${r.category === 'daily' && r.mood ? `<span class="text-sm">${escapeHtml(r.mood)}</span>` : ''}
+               ${r.favorite ? `<i data-lucide="heart" class="w-3.5 h-3.5 text-rose-400 fill-current"></i>` : ''}
+             </div>
+           </div>`;
+
+      return `
+        <article data-id="${escapeHtml(r.id)}" class="record-card bg-white rounded-[22px] border border-stone-200/70 shadow-card overflow-hidden flex flex-col cursor-pointer hover:-translate-y-0.5 active:scale-[0.98] transition">
+          ${imageBlock}
+          <div class="p-3.5 flex-1 flex flex-col justify-between">
+            <div>
+              ${r.image ? `<div class="flex items-center justify-between gap-1 mb-1">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${cat.bg} ${cat.text}">${cat.short}</span>
+                ${r.category === 'daily' && r.mood ? `<span class="text-xs">${escapeHtml(r.mood)}</span>` : ''}
+              </div>` : ''}
+              <h3 class="font-display text-[13px] font-bold text-espresso leading-snug line-clamp-2">${escapeHtml(r.title)}</h3>
+              ${metaHtml}
+            </div>
+            <div class="mt-2.5 pt-2 border-t border-stone-100 flex items-center justify-between gap-1">
+              <span class="text-[10px] text-muted truncate">${escapeHtml(displayDate)}</span>
+              ${(r.tags && r.tags.length > 0) ? `<span class="text-[10px] text-taupe truncate max-w-[75px] shrink-0">#${escapeHtml(r.tags[0])}</span>` : ''}
+            </div>
+          </div>
+        </article>`;
+    }
+
+    // ==================== EDITOR MODAL ====================
+    function initFormStaticOptions() {
+      $('field-country').innerHTML = COUNTRIES.map(c => `<option value="${c.code}">${c.name}</option>`).join('');
+
+      $('mood-selector').innerHTML = MOODS.map(m => `
+        <button type="button" data-mood="${m}" class="mood-btn w-10 h-10 rounded-xl bg-white border border-stone-200 text-lg flex items-center justify-center transition">${m}</button>
+      `).join('');
+      document.querySelectorAll('.mood-btn').forEach(btn => {
+        btn.addEventListener('click', () => setSelectedMood(btn.dataset.mood));
+      });
+    }
+
+    function setSelectedMood(mood) {
+      $('field-mood').value = mood || '😊';
+      document.querySelectorAll('.mood-btn').forEach(btn => {
+        const active = btn.dataset.mood === $('field-mood').value;
+        btn.className = `mood-btn w-10 h-10 rounded-xl text-lg flex items-center justify-center transition ${
+          active ? 'bg-lavender ring-2 ring-lavenderText/40 scale-105' : 'bg-white border border-stone-200 opacity-70'
+        }`;
+      });
+    }
+
+    function syncFavoriteCheckboxes(checked) {
+      $('field-favorite').checked = !!checked;
+      $('field-favorite-travel').checked = !!checked;
+    }
+
+    $('field-favorite').addEventListener('change', (e) => {
+      $('field-favorite-travel').checked = e.target.checked;
+    });
+    $('field-favorite-travel').addEventListener('change', (e) => {
+      $('field-favorite').checked = e.target.checked;
+    });
+
+    function toggleTargetDateVisibility() {
+      const show = state.editingCategory === 'wishlist' && $('field-wish-status').value === 'いつか絶対買う';
+      $('wrap-target-date').classList.toggle('hidden', !show);
+    }
+
+    $('field-wish-status').addEventListener('change', toggleTargetDateVisibility);
+
+    function renderFormCategorySelector() {
+      $('form-category-grid').innerHTML = Object.entries(CATEGORIES).map(([key, c]) => {
+        const active = state.editingCategory === key;
+        return `<button type="button" data-fcat="${key}" class="fcat-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-1 transition border ${
+          active ? `${c.bg} ${c.text} border-transparent ring-2 ${c.ring}` : 'bg-white border-stone-200 text-taupe'
+        }">
+          <i data-lucide="${c.icon}" class="w-4 h-4"></i>
+          <span class="text-[10px] font-semibold">${c.short}</span>
+        </button>`;
+      }).join('');
+
+      document.querySelectorAll('.fcat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.editingCategory = btn.dataset.fcat;
+          renderFormCategorySelector();
+          toggleDynamicFormFields();
+          lucide.createIcons();
+        });
+      });
+    }
+
+    function toggleDynamicFormFields() {
+      ['wishlist', 'gift', 'travel', 'book', 'daily'].forEach(k => {
+        $(`fields-${k}`).classList.toggle('hidden', state.editingCategory !== k);
+      });
+      $('btn-search-book').classList.toggle('hidden', state.editingCategory !== 'book');
+      $('book-search-results').classList.add('hidden');
+
+      // Travel date range UI toggle
+      const isTravel = state.editingCategory === 'travel';
+      $('label-field-date').textContent = isTravel ? '開始日（何日から）' : '日付';
+      $('label-field-date').className = isTravel
+        ? 'block text-xs font-semibold text-mistText mb-1.5'
+        : 'block text-xs font-semibold text-taupe mb-1.5';
+      $('wrap-end-date').classList.toggle('hidden', !isTravel);
+      $('wrap-fav-inline').classList.toggle('hidden', isTravel);
+      $('wrap-fav-travel').classList.toggle('hidden', !isTravel);
+
+      toggleTargetDateVisibility();
+    }
+
+    function openEditorModal(record = null) {
+      $('record-form').reset();
+      $('book-search-results').classList.add('hidden');
+      $('book-search-results').innerHTML = '';
+      $('url-fetch-status').classList.add('hidden');
+
+      if (record) {
+        $('editor-modal-title').textContent = '記録を編集';
+        $('field-id').value = record.id;
+        state.editingCategory = record.category || 'wishlist';
+        $('field-title').value = record.title || '';
+        $('field-date').value = record.date || todayStr();
+        $('field-end-date').value = record.endDate || '';
+        syncFavoriteCheckboxes(!!record.favorite);
+        $('field-price').value = record.price ?? '';
+        $('field-wish-status').value = record.status || '検討中';
+        $('field-target-date').value = record.targetDate || '';
+        $('field-url').value = record.url || '';
+        $('field-recipient').value = record.recipient || '';
+        $('field-occasion').value = record.occasion || '';
+        $('field-gift-budget').value = record.price ?? '';
+        $('field-gift-url').value = record.url || '';
+        $('field-country').value = record.countryCode || '';
+        $('field-location').value = record.location || '';
+        $('field-hotel').value = record.hotel || '';
+        $('field-author').value = record.author || '';
+        $('field-book-status').value = record.status || '読みたい';
+        setSelectedMood(record.mood || '😊');
+        $('field-tags').value = (record.tags || []).join(' ');
+        $('field-memo').value = record.memo || '';
+        setImagePreview(record.image || '');
+        $('field-image-url').value = (record.image && record.image.startsWith('http')) ? record.image : '';
+      } else {
+        $('editor-modal-title').textContent = '新しい記録';
+        $('field-id').value = '';
+        state.editingCategory = (state.categoryFilter !== 'all') ? state.categoryFilter : 'wishlist';
+        $('field-date').value = todayStr();
+        $('field-end-date').value = '';
+        $('field-target-date').value = '';
+        syncFavoriteCheckboxes(false);
+        setSelectedMood('😊');
+        setImagePreview('');
+      }
+
+      renderFormCategorySelector();
+      toggleDynamicFormFields();
+      $('editor-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeEditorModal() {
+      $('editor-modal').classList.add('hidden');
+    }
+
+    // Fetch price & OGP from URL button in editor
+    $('btn-fetch-url-meta').addEventListener('click', async () => {
+      const url = $('field-url').value.trim();
+      const statusEl = $('url-fetch-status');
+      if (!url || !url.startsWith('http')) {
+        showToast('先に https:// から始まる商品URLを入力してください');
+        return;
+      }
+      const btn = $('btn-fetch-url-meta');
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+      statusEl.className = 'mt-1.5 text-[10px] text-taupe';
+      statusEl.textContent = '商品ページから価格・画像を取得中...';
+      statusEl.classList.remove('hidden');
+
+      try {
+        const info = await fetchProductInfoFromUrl(url);
+        const foundParts = [];
+        if (info.price) {
+          $('field-price').value = info.price;
+          foundParts.push(`価格 ${formatYen(info.price)}`);
+        }
+        if (info.title && !$('field-title').value.trim()) {
+          $('field-title').value = info.title;
+          foundParts.push('タイトル');
+        }
+        if (info.image && !state.currentImageData) {
+          $('field-image-url').value = info.image;
+          setImagePreview(info.image);
+          foundParts.push('画像');
+        }
+
+        if (foundParts.length > 0) {
+          statusEl.className = 'mt-1.5 text-[10px] text-emerald-700';
+          statusEl.textContent = `${foundParts.join('・')} を自動取得しました！${!info.price ? '（価格のみサイト側で非公開のため手入力してください）' : ''}`;
+        } else {
+          statusEl.className = 'mt-1.5 text-[10px] text-amber-700';
+          statusEl.textContent = 'ページは読めましたが価格情報が見つかりませんでした。手入力してください。';
+        }
+      } catch {
+        statusEl.className = 'mt-1.5 text-[10px] text-rose-600';
+        statusEl.textContent = 'このサイトはBot対策等で自動取得がブロックされています。お手数ですが価格を手入力してください。';
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-60');
+      }
+    });
+
+    function setImagePreview(src) {
+      state.currentImageData = src || '';
+      if (src) {
+        $('image-preview').src = src;
+        $('image-preview-wrap').classList.remove('hidden');
+        $('btn-clear-image').classList.remove('hidden');
+      } else {
+        $('image-preview').src = '';
+        $('image-preview-wrap').classList.add('hidden');
+        $('btn-clear-image').classList.add('hidden');
+      }
+    }
+
+    // Client-side image compression (< 90KB Base64 for Firestore Spark Plan)
+    function compressImageFile(file, maxDim = 800, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) { height = Math.round(height * (maxDim / width)); width = maxDim; }
+              else { width = Math.round(width * (maxDim / height)); height = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    $('field-image-file').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressImageFile(file);
+        $('field-image-url').value = '';
+        setImagePreview(dataUrl);
+        showToast('写真を軽量化してセットしました');
+      } catch {
+        showToast('画像の読み込みに失敗しました');
+      }
+    });
+
+    $('field-image-url').addEventListener('input', (e) => {
+      const val = e.target.value.trim();
+      if (val.startsWith('http')) setImagePreview(val);
+      else if (!val && state.currentImageData.startsWith('http')) setImagePreview('');
+    });
+
+    $('btn-clear-image').addEventListener('click', () => {
+      $('field-image-file').value = '';
+      $('field-image-url').value = '';
+      setImagePreview('');
+    });
+
+    // Book Cover Auto-Search via Google Books API
+    $('btn-search-book').addEventListener('click', async () => {
+      const q = $('field-title').value.trim();
+      if (!q) { showToast('先に本のタイトルを入力してください'); return; }
+      const box = $('book-search-results');
+      box.classList.remove('hidden');
+      box.innerHTML = '<p class="text-[11px] text-taupe p-2">表紙を検索中...</p>';
+      try {
+        const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&maxResults=5`);
+        const data = await res.json();
+        const items = data.items || [];
+        if (items.length === 0) {
+          box.innerHTML = '<p class="text-[11px] text-taupe p-2">候補が見つかりませんでした</p>';
+          return;
+        }
+        box.innerHTML = items.map((item, idx) => {
+          const info = item.volumeInfo || {};
+          const thumb = (info.imageLinks?.thumbnail || info.imageLinks?.smallThumbnail || '').replace(/^http:/, 'https:');
+          const author = (info.authors || []).join(', ');
+          return `<button type="button" data-bidx="${idx}" class="book-pick w-full p-2 rounded-xl bg-white border border-stone-200 flex items-center gap-2.5 text-left hover:bg-sage/30 transition">
+            ${thumb ? `<img src="${escapeHtml(thumb)}" class="w-9 h-12 object-cover rounded-md shrink-0" />` : `<div class="w-9 h-12 rounded-md bg-sand shrink-0"></div>`}
+            <div class="min-w-0">
+              <p class="text-xs font-semibold text-espresso truncate">${escapeHtml(info.title || '')}</p>
+              <p class="text-[10px] text-taupe truncate">${escapeHtml(author)}</p>
+            </div>
+          </button>`;
+        }).join('');
+
+        document.querySelectorAll('.book-pick').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const info = items[Number(btn.dataset.bidx)].volumeInfo || {};
+            const thumb = (info.imageLinks?.thumbnail || info.imageLinks?.smallThumbnail || '').replace(/^http:/, 'https:');
+            if (info.title) $('field-title').value = info.title;
+            if (info.authors) $('field-author').value = info.authors.join(', ');
+            if (thumb) {
+              $('field-image-url').value = thumb;
+              setImagePreview(thumb);
+            }
+            box.classList.add('hidden');
+            showToast('本の表紙と著者をセットしました');
+          });
+        });
+      } catch {
+        box.innerHTML = '<p class="text-[11px] text-red-500 p-2">検索に失敗しました</p>';
+      }
+    });
+
+    // Form Submit
+    $('record-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const existingId = $('field-id').value;
+      const existing = existingId ? state.records.find(r => r.id === existingId) : null;
+      const cat = state.editingCategory;
+      const id = existingId || ('rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7));
+
+      const tags = $('field-tags').value
+        .split(/[\s,、#]+/)
+        .map(t => t.trim())
+        .filter(Boolean);
+
+      const record = {
+        id,
+        category: cat,
+        title: $('field-title').value.trim(),
+        date: $('field-date').value || todayStr(),
+        favorite: cat === 'travel' ? $('field-favorite-travel').checked : $('field-favorite').checked,
+        image: state.currentImageData || $('field-image-url').value.trim() || '',
+        tags,
+        memo: $('field-memo').value.trim(),
+        updatedAt: Date.now(),
+        isSample: existing ? !!existing.isSample : false
+      };
+
+      if (cat === 'wishlist') {
+        const priceVal = $('field-price').value !== '' ? Number($('field-price').value) : null;
+        record.price = priceVal;
+        record.status = $('field-wish-status').value;
+        record.targetDate = record.status === 'いつか絶対買う' ? ($('field-target-date').value || '') : '';
+        record.url = $('field-url').value.trim();
+        let hist = existing && Array.isArray(existing.priceHistory) ? [...existing.priceHistory] : [];
+        if (priceVal !== null) {
+          const last = hist[hist.length - 1];
+          if (!last || last.price !== priceVal || last.date !== record.date) {
+            if (last && last.date === todayStr()) last.price = priceVal;
+            else hist.push({ date: todayStr(), price: priceVal });
+          }
+        }
+        record.priceHistory = hist;
+      } else if (cat === 'gift') {
+        record.recipient = $('field-recipient').value.trim();
+        record.occasion = $('field-occasion').value.trim();
+        record.price = $('field-gift-budget').value !== '' ? Number($('field-gift-budget').value) : null;
+        record.url = $('field-gift-url').value.trim();
+      } else if (cat === 'travel') {
+        record.endDate = $('field-end-date').value || '';
+        record.countryCode = $('field-country').value;
+        record.location = $('field-location').value.trim();
+        record.hotel = $('field-hotel').value.trim();
+      } else if (cat === 'book') {
+        record.author = $('field-author').value.trim();
+        record.status = $('field-book-status').value;
+      } else if (cat === 'daily') {
+        record.mood = $('field-mood').value;
+      }
+
+      try {
+        await saveRecordToStore(record);
+        closeEditorModal();
+        showToast(existingId ? '記録を更新しました' : '記録を保存しました');
+      } catch (err) {
+        console.error(err);
+        showToast('保存に失敗しました（画像サイズや権限を確認してください）');
+      }
+    });
+
+    // ==================== DETAIL MODAL & PRICE CHART ====================
+    function renderPriceChartSvg(history) {
+      if (!history || history.length === 0) return '';
+      if (history.length === 1) {
+        return `<div class="p-3 rounded-xl bg-ivory text-xs text-taupe flex items-center justify-between">
+          <span>初回記録（${escapeHtml(history[0].date)}）</span>
+          <span class="font-bold text-espresso">${formatYen(history[0].price)}</span>
+        </div>`;
+      }
+      const W = 320, H = 120, padX = 28, padY = 20;
+      const prices = history.map(h => Number(h.price));
+      const minP = Math.min(...prices);
+      const maxP = Math.max(...prices);
+      const range = maxP - minP || 1;
+      const pts = history.map((h, i) => {
+        const x = padX + (i / (history.length - 1)) * (W - padX * 2);
+        const y = H - padY - ((Number(h.price) - minP) / range) * (H - padY * 2);
+        return { x, y, ...h };
+      });
+      const poly = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+      return `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-32 overflow-visible">
+          <polyline fill="none" stroke="#D68C8A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${poly}" />
+          ${pts.map(p => `
+            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#FFFFFF" stroke="#A85C5A" stroke-width="2" />
+            <text x="${p.x.toFixed(1)}" y="${(p.y - 8).toFixed(1)}" text-anchor="middle" font-size="9" fill="#3D352E" font-weight="600">${formatYen(p.price)}</text>
+            <text x="${p.x.toFixed(1)}" y="${H - 3}" text-anchor="middle" font-size="8" fill="#7A6F66">${p.date.slice(5)}</text>
+          `).join('')}
+        </svg>`;
+    }
+
+    function openDetailModal(id) {
+      const r = state.records.find(x => x.id === id);
+      if (!r) return;
+      state.detailRecordId = id;
+      const cat = CATEGORIES[r.category] || CATEGORIES.daily;
+
+      $('detail-badge').className = `px-2.5 py-1 rounded-full text-[11px] font-semibold ${cat.bg} ${cat.text}`;
+      $('detail-badge').textContent = cat.label;
+
+      $('btn-detail-fav').innerHTML = `<i data-lucide="heart" class="w-4 h-4 ${r.favorite ? 'text-rose-400 fill-current' : ''}"></i>`;
+
+      let extraHtml = '';
+      if (r.category === 'wishlist') {
+        const hist = r.priceHistory || [];
+        extraHtml = `
+          <div class="p-4 rounded-2xl bg-white border border-stone-200/80 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p class="text-[11px] text-taupe">現在の価格</p>
+                <p class="font-display text-xl font-bold text-espresso">${formatYen(r.price) || '未設定'}</p>
+              </div>
+              <div class="text-right">
+                ${r.status ? `<span class="inline-block px-2.5 py-1 rounded-full bg-blush text-blushText text-xs font-semibold">${escapeHtml(r.status)}</span>` : ''}
+                ${(r.status === 'いつか絶対買う' && r.targetDate) ? `<p class="text-[11px] text-blushText font-semibold mt-1">🎯 ${escapeHtml(r.targetDate)} まで</p>` : ''}
+              </div>
+            </div>
+            ${r.url ? `<div class="flex items-center justify-between gap-2 flex-wrap">
+              <a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs text-blushText font-medium underline underline-offset-4">
+                <i data-lucide="external-link" class="w-3.5 h-3.5 shrink-0"></i><span>商品ページを開く</span>
+              </a>
+              <button id="btn-detail-fetch-price" type="button" class="px-2.5 py-1.5 rounded-xl bg-blush text-blushText text-[11px] font-semibold flex items-center gap-1 hover:opacity-85 transition">
+                <i data-lucide="refresh-cw" class="w-3 h-3"></i><span>リンクから最新価格を取得</span>
+              </button>
+            </div>` : ''}
+            <div class="pt-3 border-t border-stone-100">
+              <p class="text-xs font-semibold text-taupe mb-2">価格の推移（月1回チェック）</p>
+              ${renderPriceChartSvg(hist)}
+              <div class="mt-3 flex gap-2">
+                <input id="quick-price-input" type="number" inputmode="numeric" placeholder="今日の価格を記録（円）" class="flex-1 px-3 py-2 rounded-xl bg-ivory border border-stone-200 text-xs text-espresso focus:outline-none" />
+                <button id="btn-quick-price-save" type="button" class="px-3.5 py-2 rounded-xl bg-blush text-blushText text-xs font-semibold hover:opacity-90 transition shrink-0">記録</button>
+              </div>
+            </div>
+          </div>`;
+      } else if (r.category === 'gift') {
+        extraHtml = `
+          <div class="p-4 rounded-2xl bg-peach/40 border border-peach space-y-2 text-xs">
+            ${r.recipient ? `<div class="flex justify-between"><span class="text-taupe">贈りたい相手</span><span class="font-semibold text-espresso">${escapeHtml(r.recipient)}</span></div>` : ''}
+            ${r.occasion ? `<div class="flex justify-between"><span class="text-taupe">シーン</span><span class="font-semibold text-espresso">${escapeHtml(r.occasion)}</span></div>` : ''}
+            ${r.price ? `<div class="flex justify-between"><span class="text-taupe">予算目安</span><span class="font-semibold text-espresso">${formatYen(r.price)}</span></div>` : ''}
+            ${r.url ? `<a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 pt-1 text-peachText font-semibold underline"><i data-lucide="external-link" class="w-3.5 h-3.5"></i>商品ページを開く</a>` : ''}
+          </div>`;
+      } else if (r.category === 'travel') {
+        const country = getCountryName(r.countryCode);
+        const dateRange = formatTravelDateRange(r.date, r.endDate);
+        extraHtml = `
+          <div class="p-4 rounded-2xl bg-mist/40 border border-mist space-y-2 text-xs">
+            ${dateRange ? `<div class="flex justify-between"><span class="text-taupe">日程</span><span class="font-semibold text-espresso">${escapeHtml(dateRange)}</span></div>` : ''}
+            ${country ? `<div class="flex justify-between"><span class="text-taupe">国</span><span class="font-semibold text-espresso">${escapeHtml(country)}</span></div>` : ''}
+            ${r.location ? `<div class="flex justify-between"><span class="text-taupe">エリア・都市</span><span class="font-semibold text-espresso">${escapeHtml(r.location)}</span></div>` : ''}
+            ${r.hotel ? `<div class="flex justify-between"><span class="text-taupe">泊まったホテル</span><span class="font-semibold text-espresso">${escapeHtml(r.hotel)}</span></div>` : ''}
+          </div>`;
+      } else if (r.category === 'book') {
+        extraHtml = `
+          <div class="p-4 rounded-2xl bg-sage/40 border border-sage space-y-2 text-xs">
+            ${r.author ? `<div class="flex justify-between"><span class="text-taupe">著者</span><span class="font-semibold text-espresso">${escapeHtml(r.author)}</span></div>` : ''}
+            ${r.status ? `<div class="flex justify-between"><span class="text-taupe">ステータス</span><span class="font-semibold text-sageText">${escapeHtml(r.status)}</span></div>` : ''}
+          </div>`;
+      }
+
+      const headerDate = r.category === 'travel'
+        ? formatTravelDateRange(r.date, r.endDate)
+        : (r.date || '');
+
+      $('detail-body').innerHTML = `
+        ${r.image ? `<div class="rounded-2xl overflow-hidden bg-sand border border-stone-200/70"><img src="${escapeHtml(r.image)}" alt="${escapeHtml(r.title)}" class="w-full max-h-72 object-cover" /></div>` : ''}
+        <div>
+          <div class="flex items-center gap-2 text-xs text-muted mb-1">
+            <span>${escapeHtml(headerDate)}</span>
+            ${r.category === 'daily' && r.mood ? `<span class="text-base">${escapeHtml(r.mood)}</span>` : ''}
+          </div>
+          <h3 class="font-display text-lg font-bold text-espresso leading-snug">${escapeHtml(r.title)}</h3>
+        </div>
+        ${extraHtml}
+        ${r.memo ? `<div class="p-4 rounded-2xl bg-white border border-stone-200/70 text-sm text-espresso leading-relaxed whitespace-pre-wrap">${escapeHtml(r.memo)}</div>` : ''}
+        ${(r.tags && r.tags.length > 0) ? `<div class="flex flex-wrap gap-1.5">${r.tags.map(t => `<span class="px-2.5 py-1 rounded-full bg-sand text-taupe text-[11px]">#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+      `;
+
+      const saveNewPrice = async (val) => {
+        const hist = Array.isArray(r.priceHistory) ? [...r.priceHistory] : [];
+        const today = todayStr();
+        const last = hist[hist.length - 1];
+        if (last && last.date === today) last.price = val;
+        else hist.push({ date: today, price: val });
+        const updated = { ...r, price: val, priceHistory: hist, updatedAt: Date.now() };
+        await saveRecordToStore(updated);
+        showToast(`価格 ${formatYen(val)} を記録しました`);
+        openDetailModal(r.id);
+      };
+
+      const quickSaveBtn = $('btn-quick-price-save');
+      if (quickSaveBtn) {
+        quickSaveBtn.addEventListener('click', async () => {
+          const val = Number($('quick-price-input').value);
+          if (!val || val <= 0) { showToast('価格を入力してください'); return; }
+          await saveNewPrice(val);
+        });
+      }
+
+      const detailFetchBtn = $('btn-detail-fetch-price');
+      if (detailFetchBtn) {
+        detailFetchBtn.addEventListener('click', async () => {
+          detailFetchBtn.disabled = true;
+          detailFetchBtn.classList.add('opacity-60');
+          showToast('リンクから最新価格を取得中...');
+          try {
+            const info = await fetchProductInfoFromUrl(r.url);
+            if (info.price) {
+              await saveNewPrice(info.price);
+            } else {
+              showToast('価格を取得できませんでした（商品ページで確認して手入力してください）');
+            }
+          } catch {
+            showToast('このサイトは自動取得がブロックされました（商品ページで確認してください）');
+          } finally {
+            detailFetchBtn.disabled = false;
+            detailFetchBtn.classList.remove('opacity-60');
+          }
+        });
+      }
+
+      $('detail-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    $('btn-close-detail').addEventListener('click', () => $('detail-modal').classList.add('hidden'));
+
+    $('btn-detail-fav').addEventListener('click', async () => {
+      const r = state.records.find(x => x.id === state.detailRecordId);
+      if (!r) return;
+      const updated = { ...r, favorite: !r.favorite, updatedAt: Date.now() };
+      await saveRecordToStore(updated);
+      openDetailModal(r.id);
+    });
+
+    $('btn-detail-edit').addEventListener('click', () => {
+      const r = state.records.find(x => x.id === state.detailRecordId);
+      if (!r) return;
+      $('detail-modal').classList.add('hidden');
+      openEditorModal(r);
+    });
+
+    $('btn-detail-delete').addEventListener('click', async () => {
+      if (!confirm('この記録を削除してもよろしいですか？')) return;
+      const id = state.detailRecordId;
+      $('detail-modal').classList.add('hidden');
+      await deleteRecordFromStore(id);
+      showToast('記録を削除しました');
+    });
+
+    // ==================== WORLD MAP MODAL (ZOOMABLE) ====================
+    async function openMapModal() {
+      $('map-modal').classList.remove('hidden');
+      $('country-trips-panel').classList.add('hidden');
+
+      const travelRecs = state.records.filter(r => r.category === 'travel' && r.countryCode);
+      const visitedSet = new Set(travelRecs.map(r => String(r.countryCode)));
+
+      const chipsWrap = $('visited-countries-chips');
+      if (visitedSet.size === 0) {
+        chipsWrap.innerHTML = '<span class="text-xs text-muted">まだ国の記録がありません。旅行カテゴリから国を選んで記録してみましょう。</span>';
+      } else {
+        chipsWrap.innerHTML = [...visitedSet].map(code => `
+          <button type="button" data-ccode="${code}" class="map-country-chip px-3 py-1.5 rounded-full bg-blush text-blushText text-xs font-semibold hover:opacity-85 transition">
+            ${escapeHtml(getCountryName(code) || code)}
+          </button>
+        `).join('');
+        document.querySelectorAll('.map-country-chip').forEach(btn => {
+          btn.addEventListener('click', () => showCountryTrips(btn.dataset.ccode));
+        });
+      }
+
+      await renderWorldMapSvg(visitedSet);
+      lucide.createIcons();
+    }
+
+    async function renderWorldMapSvg(visitedSet) {
+      const container = $('world-map-container');
+      try {
+        if (!state.worldAtlasCache) {
+          const res = await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json');
+          state.worldAtlasCache = await res.json();
+        }
+        const topo = state.worldAtlasCache;
+        const countries = topojson.feature(topo, topo.objects.countries);
+
+        const width = 640, height = 340;
+        const projection = d3.geoNaturalEarth1().fitSize([width, height], countries);
+        const pathGen = d3.geoPath().projection(projection);
+
+        container.innerHTML = '';
+        const svg = d3.select(container)
+          .append('svg')
+          .attr('viewBox', `0 0 ${width} ${height}`)
+          .attr('class', 'w-full h-auto block cursor-grab active:cursor-grabbing');
+
+        const g = svg.append('g');
+
+        g.selectAll('path')
+          .data(countries.features)
+          .enter()
+          .append('path')
+          .attr('d', pathGen)
+          .attr('fill', d => visitedSet.has(String(d.id).padStart(3, '0')) ? '#E8A0A8' : '#FFFFFF')
+          .attr('stroke', '#CBD8E0')
+          .attr('stroke-width', 0.6)
+          .style('cursor', d => visitedSet.has(String(d.id).padStart(3, '0')) ? 'pointer' : 'grab')
+          .on('click', (_, d) => {
+            const code = String(d.id).padStart(3, '0');
+            if (visitedSet.has(code)) showCountryTrips(code);
+          });
+
+        const zoom = d3.zoom()
+          .scaleExtent([1, 8])
+          .translateExtent([[0, 0], [width, height]])
+          .on('zoom', (event) => {
+            g.attr('transform', event.transform);
+            g.selectAll('path').attr('stroke-width', 0.6 / event.transform.k);
+            $('map-zoom-badge').textContent = `${event.transform.k.toFixed(1)}x`;
+          });
+
+        svg.call(zoom);
+        state.mapSvg = svg;
+        state.mapZoom = zoom;
+        $('map-zoom-badge').textContent = '1.0x';
+      } catch (err) {
+        console.error(err);
+        container.innerHTML = '<p class="text-xs text-taupe p-6">地図データの読み込みに失敗しました（下の国一覧から記録を確認できます）</p>';
+      }
+    }
+
+    $('btn-map-zoom-in').addEventListener('click', () => {
+      if (state.mapSvg && state.mapZoom) {
+        state.mapSvg.transition().duration(220).call(state.mapZoom.scaleBy, 1.6);
+      }
+    });
+    $('btn-map-zoom-out').addEventListener('click', () => {
+      if (state.mapSvg && state.mapZoom) {
+        state.mapSvg.transition().duration(220).call(state.mapZoom.scaleBy, 1 / 1.6);
+      }
+    });
+    $('btn-map-zoom-reset').addEventListener('click', () => {
+      if (state.mapSvg && state.mapZoom) {
+        state.mapSvg.transition().duration(250).call(state.mapZoom.transform, d3.zoomIdentity);
+      }
+    });
+
+    function showCountryTrips(code) {
+      const trips = state.records.filter(r => r.category === 'travel' && String(r.countryCode) === String(code));
+      $('selected-country-name').textContent = getCountryName(code) || code;
+      $('selected-country-count').textContent = `${trips.length}件の記録`;
+      $('selected-country-list').innerHTML = trips.map(t => `
+        <div data-tid="${escapeHtml(t.id)}" class="map-trip-row p-3 rounded-xl bg-ivory border border-stone-200/70 flex items-center justify-between gap-2 cursor-pointer hover:bg-sand transition">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-espresso truncate">${escapeHtml(t.title)}</p>
+            <p class="text-[11px] text-taupe truncate">${[t.location, t.hotel ? '🏨 ' + t.hotel : ''].filter(Boolean).join(' · ')}</p>
+          </div>
+          <span class="text-[10px] text-muted shrink-0">${escapeHtml(formatTravelDateRange(t.date, t.endDate))}</span>
+        </div>
+      `).join('');
+      $('country-trips-panel').classList.remove('hidden');
+
+      document.querySelectorAll('.map-trip-row').forEach(el => {
+        el.addEventListener('click', () => {
+          $('map-modal').classList.add('hidden');
+          openDetailModal(el.dataset.tid);
+        });
+      });
+    }
+
+    // ==================== SAMPLE DATA & BACKUP ====================
+    async function loadSampleData() {
+      const pastDate = new Date(Date.now() - 35 * 86400000).toISOString().slice(0, 10);
+      const samples = [
+        {
+          id: 'sample_wish_1',
+          category: 'wishlist',
+          title: 'Iittala ツンドラ プレート 15.4cm',
+          date: pastDate,
+          favorite: true,
+          price: 3850,
+          status: 'いつか絶対買う',
+          targetDate: '2026-12-31',
+          url: 'https://www.iittala.jp/',
+          priceHistory: [
+            { date: '2026-10-01', price: 4180 },
+            { date: pastDate, price: 3850 }
+          ],
+          tags: ['北欧', '食器'],
+          memo: '透明感のあるデザインが素敵。冬のセール時期に価格チェックする！',
+          image: '',
+          updatedAt: Date.now() - 1000,
+          isSample: true
+        },
+        {
+          id: 'sample_gift_1',
+          category: 'gift',
+          title: 'Molton Brown ハンドウォッシュ ギフトセット',
+          date: todayStr(),
+          favorite: false,
+          recipient: '友人Aちゃん',
+          occasion: '誕生日',
+          price: 5500,
+          url: '',
+          tags: ['ギフト', 'いい香り'],
+          memo: 'ピンクペッパーかオレンジ＆ベルガモットの香りが好みそう。',
+          image: '',
+          updatedAt: Date.now() - 2000,
+          isSample: true
+        },
+        {
+          id: 'sample_travel_1',
+          category: 'travel',
+          title: '秋のソウル・カフェ巡り旅',
+          date: '2026-10-18',
+          endDate: '2026-10-20',
+          favorite: true,
+          countryCode: '410',
+          location: 'ソウル・聖水洞',
+          hotel: 'RYSE, Autograph Collection',
+          tags: ['韓国', 'カフェ', 'ホテル'],
+          memo: 'ホテルの内装が可愛くて最高だった。朝ごはんのクロワッサンも絶品。',
+          image: '',
+          updatedAt: Date.now() - 3000,
+          isSample: true
+        },
+        {
+          id: 'sample_book_1',
+          category: 'book',
+          title: '北欧、暮らしの道具店 心地よい日々の作り方',
+          date: todayStr(),
+          favorite: false,
+          author: '佐藤 友子',
+          status: '読みたい',
+          tags: ['暮らし', 'インテリア'],
+          memo: '休日の朝にコーヒーを飲みながらゆっくり読みたい一冊。',
+          image: '',
+          updatedAt: Date.now() - 4000,
+          isSample: true
+        }
+      ];
+      for (const s of samples) {
+        await saveRecordToStore(s);
+      }
+      showToast('サンプルデータを追加しました');
+    }
+
+    async function clearSampleData() {
+      const sampleIds = state.records.filter(r => r.isSample).map(r => r.id);
+      for (const id of sampleIds) {
+        await deleteRecordFromStore(id);
+      }
+      showToast('サンプルデータを削除しました');
+    }
+
+    // Export / Import JSON
+    $('btn-export-json').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state.records, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `my-little-archive-backup-${todayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('バックアップファイルを書き出しました');
+    });
+
+    $('input-import-json').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const items = JSON.parse(text);
+        if (!Array.isArray(items)) throw new Error('invalid');
+        for (const item of items) {
+          if (item && item.id && item.title) {
+            await saveRecordToStore({ ...item, updatedAt: item.updatedAt || Date.now() });
+          }
+        }
+        showToast(`${items.length}件のデータを復元しました`);
+        $('settings-modal').classList.add('hidden');
+      } catch {
+        showToast('バックアップファイルの読み込みに失敗しました');
+      }
+      e.target.value = '';
+    });
+
+    // ==================== EVENT LISTENERS ====================
+    $('btn-add-record').addEventListener('click', () => openEditorModal(null));
+    $('btn-close-editor').addEventListener('click', closeEditorModal);
+    $('btn-open-map').addEventListener('click', openMapModal);
+    $('btn-banner-open-map').addEventListener('click', openMapModal);
+    $('btn-close-map').addEventListener('click', () => $('map-modal').classList.add('hidden'));
+
+    $('btn-open-settings').addEventListener('click', () => $('settings-modal').classList.remove('hidden'));
+    $('btn-close-settings').addEventListener('click', () => $('settings-modal').classList.add('hidden'));
+
+    $('btn-logout').addEventListener('click', async () => {
+      $('settings-modal').classList.add('hidden');
+      if (state.mode === 'cloud') {
+        await signOut(auth);
+      } else {
+        state.mode = null;
+        showAuthScreen();
+      }
+    });
+
+    $('search-input').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderAll();
+    });
+
+    $('btn-fav-filter').addEventListener('click', () => {
+      state.favOnly = !state.favOnly;
+      $('btn-fav-filter').className = `h-9 px-3 rounded-2xl border flex items-center justify-center transition shrink-0 ${
+        state.favOnly ? 'bg-blush border-blushText/30 text-blushText' : 'bg-white border-stone-200/80 text-taupe'
+      }`;
+      renderAll();
+    });
+
+    $('btn-sort-toggle').addEventListener('click', () => {
+      state.sortDesc = !state.sortDesc;
+      $('sort-label').textContent = state.sortDesc ? '新しい順' : '古い順';
+      renderAll();
+    });
+
+    $('btn-view-due-items').addEventListener('click', () => {
+      state.dueOnly = !state.dueOnly;
+      renderCategoryTabs();
+      renderAll();
+      if (state.dueOnly) showToast('価格チェック時期のアイテムを表示中');
+    });
+
+    $('btn-load-samples').addEventListener('click', loadSampleData);
+    $('btn-clear-samples').addEventListener('click', clearSampleData);
+
+    // Close modals on backdrop click
+    ['editor-modal', 'detail-modal', 'map-modal', 'settings-modal'].forEach(id => {
+      $(id).addEventListener('click', (e) => {
+        if (e.target.id === id) $(id).classList.add('hidden');
+      });
+    });
+
+    // Init
+    initFormStaticOptions();
+    lucide.createIcons();
+  </script>
+</body>
+</html>
