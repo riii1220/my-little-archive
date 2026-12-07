@@ -1,0 +1,354 @@
+```html
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>My Little Archive（わたしだけの記録ノート）</title>
+
+  <!-- PWA / Smartphone Home Screen Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="My Little Archive" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#FAF9F6" />
+
+  <!-- Inline SVG Favicon & Apple Touch Icon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='32' fill='%23FAF9F6'/%3E%3Crect x='14' y='14' width='100' height='100' rx='24' fill='%23F7ECEC' stroke='%23D9A7A7' stroke-width='4'/%3E%3Cpath d='M64 36l6.5 19.5L90 62l-19.5 6.5L64 88l-6.5-19.5L38 62l19.5-6.5z' fill='%23D9A7A7'/%3E%3Ccircle cx='90' cy='38' r='5' fill='%23DFB796'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23FAF9F6'/%3E%3Crect x='22' y='22' width='136' height='136' rx='36' fill='%23F7ECEC' stroke='%23D9A7A7' stroke-width='5'/%3E%3Cpath d='M90 48l9.5 28.5L128 86l-28.5 9.5L90 124l-9.5-28.5L52 86l28.5-9.5z' fill='%23D9A7A7'/%3E%3Ccircle cx='126' cy='54' r='7' fill='%23DFB796'/%3E%3C/svg%3E" />
+
+  <!-- Google Fonts: Zen Maru Gothic & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- D3.js & TopoJSON for Interactive World Map -->
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+
+  <!-- Tailwind Design Tokens (Korean / Nordic Warm Minimalist Palette) -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            maru: ['"Zen Maru Gothic"', '"Noto Sans JP"', 'sans-serif'],
+            sans: ['"Noto Sans JP"', 'sans-serif'],
+          },
+          colors: {
+            ivory: '#FAF9F6',
+            warmBorder: '#EFECE6',
+            ink: '#3E3935',
+            muted: '#8B837D',
+            // Category Colors
+            wish: '#D9A7A7',
+            wishSoft: '#F8EFEF',
+            gift: '#DFB796',
+            giftSoft: '#FBF3EC',
+            travel: '#9FB5C4',
+            travelSoft: '#EFF4F7',
+            book: '#A8B8A3',
+            bookSoft: '#F0F4EF',
+            diary: '#B9AFCB',
+            diarySoft: '#F3F1F7',
+          },
+          boxShadow: {
+            soft: '0 8px 24px -6px rgba(62, 57, 53, 0.06), 0 2px 6px -2px rgba(62, 57, 53, 0.03)',
+            float: '0 12px 30px -6px rgba(217, 167, 167, 0.55)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeIn 0.24s ease-out forwards; }
+    @keyframes modalPop {
+      from { opacity: 0; transform: translateY(18px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-modal-pop { animation: modalPop 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .country-path { transition: fill 0.18s ease, opacity 0.18s ease; }
+    .country-path:hover { opacity: 0.85; }
+  </style>
+</head>
+<body class="bg-ivory text-ink font-sans antialiased min-h-screen selection:bg-wishSoft selection:text-ink">
+
+  <!-- =========================================================
+       AUTH / LOGIN SCREEN (Shown when not signed in & not in local mode)
+       ========================================================= -->
+  <section id="login-screen" class="min-h-screen flex items-center justify-center p-5 bg-ivory">
+    <div class="w-full max-w-sm bg-white rounded-[2rem] border border-warmBorder shadow-soft p-8 text-center animate-fade-in">
+      <!-- Brand Emblem -->
+      <div class="w-16 h-16 mx-auto mb-5 rounded-3xl bg-wishSoft flex items-center justify-center text-wish shadow-xs">
+        <i data-lucide="sparkles" class="w-8 h-8"></i>
+      </div>
+      <h1 class="font-maru font-bold text-xl text-ink tracking-tight mb-1">My Little Archive</h1>
+      <p class="text-xs text-muted mb-7">わたしだけの記録ノート</p>
+
+      <!-- Category Preview Pills -->
+      <div class="flex flex-wrap items-center justify-center gap-1.5 mb-7">
+        <span class="px-2.5 py-1 rounded-full bg-wishSoft text-[#A87272] text-[10px] font-medium">欲しいもの</span>
+        <span class="px-2.5 py-1 rounded-full bg-giftSoft text-[#AE825E] text-[10px] font-medium">プレゼント</span>
+        <span class="px-2.5 py-1 rounded-full bg-travelSoft text-[#6A8394] text-[10px] font-medium">旅行・地図</span>
+        <span class="px-2.5 py-1 rounded-full bg-bookSoft text-[#71846B] text-[10px] font-medium">読みたい本</span>
+        <span class="px-2.5 py-1 rounded-full bg-diarySoft text-[#807594] text-[10px] font-medium">日記</span>
+      </div>
+
+      <!-- Auth Error Box (Graceful unauthorized-domain / permission messages) -->
+      <div id="auth-error-box" class="hidden mb-5 p-3.5 rounded-2xl bg-wishSoft/90 border border-wish/40 text-left text-xs text-[#915858] leading-relaxed">
+        <div class="font-bold flex items-center gap-1.5 mb-1">
+          <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+          <span id="auth-error-title">ログインできませんでした</span>
+        </div>
+        <p id="auth-error-msg" class="text-[11px]"></p>
+      </div>
+
+      <!-- Primary Google Sign-In Button -->
+      <button id="btn-google-login" type="button"
+        class="w-full py-3.5 px-4 rounded-2xl bg-ink text-white font-medium text-sm shadow-sm hover:opacity-95 active:scale-[0.98] transition-all flex items-center justify-center gap-2.5">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+        </svg>
+        <span id="btn-google-login-text">Googleアカウントでログイン</span>
+      </button>
+
+      <p class="mt-3 text-[11px] text-muted leading-relaxed">
+        ログインすると自分専用のクラウドに自動保存され、<br />スマホとPCの両方から安全に振り返れます。
+      </p>
+
+      <!-- Subtle Secondary Button for Preview / Pre-deployment Local Mode -->
+      <div class="mt-6 pt-5 border-t border-warmBorder">
+        <button id="btn-local-preview" type="button"
+          class="w-full py-2.5 px-3 rounded-xl text-xs text-muted hover:text-ink hover:bg-ivory transition-colors">
+          公開前の動作確認（ローカル一時保存で開く）
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MAIN APP SHELL (Hidden until signed in or local preview)
+       ========================================================= -->
+  <div id="app-shell" class="hidden pb-28">
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-30 bg-ivory/90 backdrop-blur-md border-b border-warmBorder/90">
+      <div class="max-w-5xl mx-auto px-4 pt-3.5 pb-3">
+        <!-- Top Row -->
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-2xl bg-wishSoft flex items-center justify-center text-wish shadow-xs shrink-0">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <h1 class="font-maru font-bold text-base sm:text-lg tracking-tight text-ink truncate">My Little Archive</h1>
+                <span id="local-mode-badge" class="hidden shrink-0 px-2 py-0.5 rounded-full bg-giftSoft text-[#A87A54] text-[10px] font-medium border border-gift/40">
+                  ローカル確認中
+                </span>
+              </div>
+              <div class="flex items-center gap-1.5 text-[11px] text-muted">
+                <span id="sync-dot" class="inline-block w-1.5 h-1.5 rounded-full bg-book"></span>
+                <span id="sync-status" class="truncate">クラウド同期済み</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Header Action Controls -->
+          <div class="flex items-center gap-1.5 shrink-0">
+            <!-- World Map Button -->
+            <button id="btn-open-map-header" type="button" aria-label="世界地図を見る" title="旅した国の世界地図"
+              class="p-2.5 rounded-2xl bg-white border border-warmBorder text-[#6A8394] hover:bg-travelSoft/70 transition-all shadow-xs active:scale-95">
+              <i data-lucide="globe-2" class="w-4 h-4"></i>
+            </button>
+
+            <!-- Favorites Filter Toggle -->
+            <button id="btn-fav-filter" type="button" aria-label="お気に入りのみ表示" title="お気に入りのみ"
+              class="p-2.5 rounded-2xl bg-white border border-warmBorder text-muted hover:text-wish transition-all shadow-xs active:scale-95">
+              <i data-lucide="heart" class="w-4 h-4"></i>
+            </button>
+
+            <!-- Sort Selector Button -->
+            <button id="btn-sort-toggle" type="button" aria-label="並び替え"
+              class="flex items-center gap-1 px-2.5 py-2.5 rounded-2xl bg-white border border-warmBorder text-xs font-medium text-ink hover:bg-warmBorder/30 transition-all shadow-xs active:scale-95">
+              <i data-lucide="arrow-up-down" class="w-3.5 h-3.5 text-muted"></i>
+              <span id="sort-label" class="hidden sm:inline">新しい順</span>
+            </button>
+
+            <!-- Account & Settings Button -->
+            <button id="btn-open-settings" type="button" aria-label="アカウントと設定" title="アカウント・バックアップ"
+              class="p-2.5 rounded-2xl bg-white border border-warmBorder text-ink hover:bg-warmBorder/30 transition-all shadow-xs active:scale-95">
+              <i data-lucide="user-circle-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="relative mb-3">
+          <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="search-input" type="text" placeholder="タイトル・メモ・タグ・著者・ホテル・国・贈る相手で検索..."
+            class="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-white border border-warmBorder text-sm text-ink placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-wish/40 transition-all shadow-xs" />
+          <button id="btn-clear-search" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink p-1">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Category Tabs -->
+        <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Tag Filter Chips -->
+        <div id="tag-filter-container" class="hidden mt-2 pt-2 border-t border-warmBorder/80">
+          <div id="tag-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-5xl mx-auto px-4 pt-4">
+      <!-- Permission / Firestore Error Banner -->
+      <div id="firestore-error-banner" class="hidden mb-3.5 p-4 rounded-2xl bg-wishSoft border border-wish/50 text-xs text-[#915858] leading-relaxed animate-fade-in">
+        <div class="font-bold flex items-center gap-1.5 mb-1">
+          <i data-lucide="shield-alert" class="w-4 h-4 shrink-0"></i>
+          <span>データベースへのアクセス権限エラー（permission-denied）</span>
+        </div>
+        <p id="firestore-error-detail" class="text-[11px]">
+          ログイン中のGoogleメールアドレスと、Firebaseコンソールの「Firestore Database ＞ ルール」に設定したメールアドレスが一致しているか確認してください。
+        </p>
+      </div>
+
+      <!-- Dismissible Monthly Price Check Banner -->
+      <div id="price-due-banner" class="hidden mb-3.5 px-4 py-3 rounded-2xl bg-wishSoft/90 border border-wish/40 shadow-soft flex items-center justify-between gap-2.5 animate-fade-in">
+        <button id="btn-filter-price-due" type="button" class="flex items-center gap-2.5 text-left flex-1 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-white flex items-center justify-center shrink-0 text-wish shadow-xs">
+            <i data-lucide="trending-down" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="font-bold text-xs text-[#9A6363] truncate">今月の価格チェック時期のアイテムがあります</p>
+            <p id="price-due-text" class="text-[11px] text-[#9A6363]/85 truncate">タップして対象アイテムを確認する</p>
+          </div>
+        </button>
+        <button id="btn-dismiss-price-banner" type="button" aria-label="通知を閉じる"
+          class="p-1.5 rounded-xl text-[#9A6363]/70 hover:bg-white/60 transition-colors shrink-0">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Travel World Map Banner (Shown in Travel tab) -->
+      <div id="travel-map-banner" class="hidden mb-3.5 px-4 py-3 rounded-2xl bg-travelSoft/90 border border-travel/40 shadow-soft flex items-center justify-between gap-3 animate-fade-in">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-white flex items-center justify-center text-[#6A8394] shadow-xs shrink-0">
+            <i data-lucide="globe-2" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="font-maru font-bold text-xs text-ink">旅した国の世界地図</div>
+            <div id="travel-country-summary" class="text-[11px] text-[#6A8394]">これまで 0 ヶ国を記録中</div>
+          </div>
+        </div>
+        <button id="btn-open-map-banner" type="button"
+          class="shrink-0 px-3.5 py-2 rounded-xl bg-travel text-white text-xs font-medium hover:opacity-90 transition-opacity flex items-center gap-1.5">
+          <i data-lucide="map" class="w-3.5 h-3.5"></i>
+          地図を見る
+        </button>
+      </div>
+
+      <!-- Sample Data Top Bar (Delete all samples at once) -->
+      <div id="sample-banner" class="hidden mb-3.5 px-4 py-2.5 rounded-2xl bg-white border border-warmBorder shadow-xs flex items-center justify-between gap-3 animate-fade-in">
+        <div class="flex items-center gap-2 text-xs text-muted">
+          <i data-lucide="sparkles" class="w-4 h-4 text-wish shrink-0"></i>
+          <span>サンプルデータが入っています（不要になったら一括削除できます）</span>
+        </div>
+        <button id="btn-clear-samples" type="button"
+          class="shrink-0 px-3 py-1.5 rounded-xl bg-wishSoft text-[#A87272] text-xs font-medium hover:bg-wish hover:text-white transition-colors">
+          サンプルを一括削除
+        </button>
+      </div>
+
+      <!-- Loading Skeleton -->
+      <div id="loading-state" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
+        <div class="h-56 rounded-3xl bg-white/80 animate-pulse border border-warmBorder"></div>
+        <div class="h-56 rounded-3xl bg-white/80 animate-pulse border border-warmBorder"></div>
+        <div class="h-56 rounded-3xl bg-white/80 animate-pulse border border-warmBorder hidden md:block"></div>
+        <div class="h-56 rounded-3xl bg-white/80 animate-pulse border border-warmBorder hidden lg:block"></div>
+      </div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="hidden py-14 px-6 text-center bg-white rounded-3xl border border-warmBorder shadow-soft animate-fade-in max-w-lg mx-auto">
+        <div class="w-16 h-16 mx-auto mb-4 rounded-3xl bg-wishSoft flex items-center justify-center text-wish">
+          <i data-lucide="book-heart" class="w-8 h-8"></i>
+        </div>
+        <h2 id="empty-title" class="font-maru font-bold text-base text-ink mb-1.5">まだ記録がありません</h2>
+        <p id="empty-desc" class="text-xs text-muted leading-relaxed mb-6">
+          右下の「＋」ボタンから、欲しいもの・プレゼント候補・旅行・<br />読みたい本・日記を自由に書き留めてみましょう。
+        </p>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5">
+          <button id="btn-load-samples" type="button"
+            class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-wish text-white text-xs font-medium shadow-xs hover:opacity-90 transition-all active:scale-95 flex items-center justify-center gap-1.5">
+            <i data-lucide="wand-2" class="w-4 h-4"></i>
+            サンプルデータを試す
+          </button>
+          <button id="btn-empty-new" type="button"
+            class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-ivory border border-warmBorder text-ink text-xs font-medium hover:bg-warmBorder/50 transition-all active:scale-95">
+            最初の記録をつくる
+          </button>
+        </div>
+      </div>
+
+      <!-- Responsive Card Grid: 2 cols mobile, 3 cols tablet, 4 cols desktop -->
+      <div id="records-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 items-start">
+        <!-- Cards rendered dynamically -->
+      </div>
+    </main>
+
+    <!-- Floating Action Button (+) -->
+    <button id="btn-fab-add" type="button" aria-label="新しい記録を追加"
+      class="fixed bottom-6 right-5 sm:right-8 z-40 w-14 h-14 rounded-full bg-wish text-white shadow-float flex items-center justify-center hover:scale-105 active:scale-95 transition-transform">
+      <i data-lucide="plus" class="w-7 h-7 stroke-[2.5]"></i>
+    </button>
+  </div>
+
+  <!-- =========================================================
+       CREATE / EDIT MODAL
+       ========================================================= -->
+  <div id="editor-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/35 backdrop-blur-xs p-0 sm:p-4">
+    <div class="w-full max-w-lg bg-ivory rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden animate-modal-pop">
+      <div class="flex items-center justify-between px-5 py-4 bg-white border-b border-warmBorder shrink-0">
+        <h2 id="editor-modal-title" class="font-maru font-bold text-base text-ink">あたらしい記録</h2>
+        <button id="btn-close-editor" type="button" class="p-2 rounded-xl text-muted hover:bg-ivory transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="record-form" class="overflow-y-auto p-5 space-y-4">
+        <input type="hidden" id="field-id" />
+
+        <!-- Category Selector -->
+        <div>
+          <label class="block text-xs font-medium text-muted mb-2">カテゴリ</label>
+          <div id="form-category-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- Title + Book Cover Auto-Search -->
+        <div>
+          <label for="field-title" class="block text-xs font-medium text-muted mb-1.5">タイトル <span class="text-wish">*</span></label>
+          <div class="flex gap-2">
+            <input id="field-title" type="text" required placeholder="例：気になっていた北欧マグカップ"
+              class="flex-1 px-4 py-3 ro
