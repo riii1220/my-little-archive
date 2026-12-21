@@ -505,6 +505,28 @@
               </div>
               <input id="jtrans-size-slider" type="range" min="4" max="52" step="0.5" value="12" class="w-full accent-[#3E292F]" />
             </div>
+
+            <!-- Ring Back-Band Occlusion (指通し・裏側隠し) Controls -->
+            <div class="space-y-2 pt-2 border-t border-roseSoft">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-taupe flex items-center gap-1">
+                  <i data-lucide="eye-off" class="w-3.5 h-3.5 text-roseBrown"></i>
+                  <span>指輪の裏側を隠す</span>
+                </span>
+                <div class="inline-flex p-0.5 rounded-xl bg-sand border border-roseBorder">
+                  <button type="button" data-jocc-mode="auto" class="jocc-mode-btn px-2 py-0.5 rounded-lg text-[10px] font-bold bg-cocoa text-white transition">自動</button>
+                  <button type="button" data-jocc-mode="bottom" class="jocc-mode-btn px-2 py-0.5 rounded-lg text-[10px] font-medium text-taupe hover:text-cocoa transition">下側</button>
+                  <button type="button" data-jocc-mode="top" class="jocc-mode-btn px-2 py-0.5 rounded-lg text-[10px] font-medium text-taupe hover:text-cocoa transition">上側</button>
+                  <button type="button" data-jocc-mode="off" class="jocc-mode-btn px-2 py-0.5 rounded-lg text-[10px] font-medium text-taupe hover:text-cocoa transition">OFF</button>
+                </div>
+              </div>
+              <div id="jtrans-occ-offset-wrap" class="flex items-center gap-2">
+                <span class="text-[10px] font-medium text-muted shrink-0">深さ微調整</span>
+                <input id="jtrans-occ-slider" type="range" min="-30" max="30" step="1" value="0" class="flex-1 accent-[#7A4B57]" />
+                <button id="btn-jocc-reset" type="button" class="px-2 py-0.5 rounded-lg bg-sand text-[10px] font-bold text-taupe hover:bg-roseSoft shrink-0">標準</button>
+                <span id="jtrans-occ-val" class="text-[10px] font-bold text-roseBrown w-8 text-right shrink-0">0</span>
+              </div>
+            </div>
           </div>
 
           <div class="bg-white rounded-3xl p-4 border border-roseBorder shadow-card space-y-3">
@@ -1261,13 +1283,13 @@
             <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
             <span>商品実写化用 Gemini APIキー</span>
           </p>
-          <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-[10px] font-bold text-roseBrown underline">無料キー取得</a>
+          <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-[10px] font-bold text-roseBrown underline">AI Studioで取得</a>
         </div>
         <div class="flex gap-1.5">
           <input id="input-settings-gemini-key" type="password" autocomplete="off" placeholder="AIza...（この端末のブラウザにのみ保存）" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-roseBorder text-xs text-espresso focus:outline-none focus:border-roseBrown" />
           <button id="btn-save-settings-gemini-key" type="button" class="px-3 py-2 rounded-xl bg-cocoa text-white text-xs font-bold shrink-0 hover:bg-cocoaSoft transition">保存</button>
         </div>
-        <p class="text-[10px] text-taupe leading-relaxed">GitHub Pages上でも安全に使えるよう、キーはコードに埋め込まずお使いのスマホ内にのみ保存されます。</p>
+        <p class="text-[10px] text-taupe leading-relaxed">キーはお使いのスマホ内にのみ保存されます（※Google側の仕様により、AI画像生成モデルのご利用にはAI Studio側で請求先連携／Tier 1が必要な場合があります）。</p>
       </div>
 
       <div class="space-y-2">
@@ -1461,12 +1483,15 @@
         </div>
 
         <!-- Realization Mode Tabs (for Hanger Stage) -->
-        <div id="ai-realize-mode-bar" class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-sand border border-roseBorder">
-          <button type="button" data-rmode="boutique" class="ai-rmode-btn py-2 px-2.5 rounded-xl text-[11px] font-bold bg-cocoa text-white shadow-sm transition">
-            ✨ ブティック試着室スナップ
+        <div id="ai-realize-mode-bar" class="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-sand border border-roseBorder">
+          <button type="button" data-rmode="boutique" class="ai-rmode-btn py-2 px-1.5 rounded-xl text-[10px] font-bold bg-cocoa text-white shadow-sm transition whitespace-nowrap">
+            ✨ AI試着室実写
           </button>
-          <button type="button" data-rmode="items" class="ai-rmode-btn py-2 px-2.5 rounded-xl text-[11px] font-medium text-taupe hover:text-cocoa transition">
-            👗 掛かっている服を個別実写化
+          <button type="button" data-rmode="items" class="ai-rmode-btn py-2 px-1.5 rounded-xl text-[10px] font-medium text-taupe hover:text-cocoa transition whitespace-nowrap">
+            👗 服を個別AI化
+          </button>
+          <button type="button" data-rmode="studio" class="ai-rmode-btn py-2 px-1.5 rounded-xl text-[10px] font-medium text-taupe hover:text-cocoa transition whitespace-nowrap">
+            📸 照明スナップ(無料)
           </button>
         </div>
 
@@ -1475,11 +1500,14 @@
           <div id="ai-realize-loading" class="hidden flex flex-col items-center justify-center p-6 text-center space-y-2.5">
             <div class="w-10 h-10 rounded-full border-3 border-roseBorder border-t-roseBrown animate-spin" style="border-width:3px;"></div>
             <p id="ai-realize-loading-text" class="text-xs font-bold text-cocoa">AIが商品をリアルな質感で実写撮影しています...</p>
-            <p class="text-[11px] text-taupe">生地のドレープ・照明・陰影を生成中（約6〜12秒）</p>
+            <p class="text-[11px] text-taupe">利用可能な最新画像モデルを自動検出して生成中...</p>
           </div>
           <img id="ai-realize-result-img" src="" alt="AI実写化プレビュー" class="hidden w-full h-full object-contain bg-[#F8F3F5]" />
-          <div id="ai-realize-placeholder" class="p-6 text-center space-y-2">
-            <p id="ai-realize-Summary" class="text-xs text-taupe leading-relaxed"></p>
+          <div id="ai-realize-placeholder" class="p-6 text-center space-y-3">
+            <p id="ai-realize-Summary" class="text-xs text-espresso leading-relaxed whitespace-pre-line text-left"></p>
+            <button id="btn-ai-fallback-studio" type="button" class="hidden w-full py-2.5 px-4 rounded-full bg-cocoa text-white text-xs font-bold shadow-card hover:bg-cocoaSoft active:scale-95 transition">
+              📸 APIキー不要で「照明＆陰影ブティックスナップ」を作成
+            </button>
           </div>
         </div>
 
@@ -4461,20 +4489,23 @@
       showToast(`${formatDotDate(dateVal)} のカレンダーにコーデを記録しました！`);
     });
 
-    // ==================== AI PRODUCT REALIZATION (商品実写化 & ブティック試着室実写スナップ) ====================
+    // ==================== AI PRODUCT REALIZATION (ListModels自動検出 & スタジオ照明スナップ) ====================
     const aiRealizeState = {
       context: 'hanger',   // 'hanger' | 'single_editor'
-      mode: 'boutique',    // 'boutique' | 'items'
-      running: false
+      mode: 'boutique',    // 'boutique' | 'items' | 'studio'
+      running: false,
+      cachedModelsKey: '',
+      cachedGenModels: null,
+      cachedImagenModels: null
     };
 
     function getEffectiveGeminiKey() {
-      const envKey = ""; // Canvas runtime fallback if empty
+      const envKey = "";
       return (state.geminiApiKey || envKey || '').trim();
     }
 
-    // Render current Hanger stage (or single item) to offscreen Canvas as visual reference for Gemini Multimodal Image Generation
-    async function renderHangerCompositeBase64(W = 720, H = 900) {
+    // Render current Hanger stage to offscreen Canvas (optionally with rich boutique directional lighting, contact shadows & vignette!)
+    async function renderHangerCompositeDataUrl(W = 720, H = 900, studioLighting = false) {
       const slotDoc = getHangerSlotDoc(state.activeSlot);
       const closetMap = new Map(getClosetItems().map(i => [i.id, i]));
       const items = (slotDoc.itemIds || []).map(id => closetMap.get(id)).filter(Boolean);
@@ -4484,13 +4515,7 @@
       canvas.width = W; canvas.height = H;
       const ctx = canvas.getContext('2d');
 
-      const loadIm = (src) => new Promise((res) => {
-        const im = new Image();
-        if (src.startsWith('http')) im.crossOrigin = 'anonymous';
-        im.onload = () => res(im);
-        im.onerror = () => res(null);
-        im.src = src;
-      });
+      const loadIm = (src) => loadCorsSafeImage(src);
 
       const bgIm = await loadIm(state.customRoomBg || DEFAULT_SALON_BG);
       if (bgIm) {
@@ -4523,10 +4548,89 @@
         const cy = (entry.pos.y / 100) * H;
         const drawX = cx - targetW / 2;
         const drawY = entry.pos.anchor === 'bottom' ? cy - targetH : cy;
-        ctx.drawImage(gIm, drawX, drawY, targetW, targetH);
+
+        if (studioLighting) {
+          // 1. Marble floor soft reflection & contact shadow ellipse for shoes / bags
+          if (entry.item.closetCat === 'shoes') {
+            ctx.save();
+            ctx.translate(0, drawY + targetH);
+            ctx.scale(1, -0.38);
+            ctx.globalAlpha = 0.16;
+            ctx.filter = 'blur(2.5px)';
+            ctx.drawImage(gIm, drawX, 0, targetW, targetH);
+            ctx.restore();
+
+            ctx.save();
+            const radG = ctx.createRadialGradient(cx, drawY + targetH - 2, 2, cx, drawY + targetH - 2, targetW * 0.55);
+            radG.addColorStop(0, 'rgba(36, 20, 25, 0.38)');
+            radG.addColorStop(1, 'rgba(36, 20, 25, 0)');
+            ctx.fillStyle = radG;
+            ctx.beginPath();
+            ctx.ellipse(cx, drawY + targetH - 2, targetW * 0.54, Math.max(6, H * 0.011), 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          } else if (entry.item.closetCat === 'bag') {
+            ctx.save();
+            const radG = ctx.createRadialGradient(cx, drawY + targetH, 2, cx, drawY + targetH, targetW * 0.52);
+            radG.addColorStop(0, 'rgba(38, 22, 27, 0.34)');
+            radG.addColorStop(1, 'rgba(38, 22, 27, 0)');
+            ctx.fillStyle = radG;
+            ctx.beginPath();
+            ctx.ellipse(cx, drawY + targetH, targetW * 0.5, Math.max(5, H * 0.009), 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // 2. Dual-layer boutique spotlight drop shadow (deep contact + soft wall cast shadow)
+          ctx.save();
+          ctx.shadowColor = 'rgba(35, 19, 25, 0.24)';
+          ctx.shadowBlur = Math.round(W * 0.022);
+          ctx.shadowOffsetX = entry.pos.anchor === 'bottom' ? 2 : Math.round(W * 0.007);
+          ctx.shadowOffsetY = Math.round(H * 0.014);
+          ctx.drawImage(gIm, drawX, drawY, targetW, targetH);
+          ctx.restore();
+
+          ctx.save();
+          ctx.shadowColor = 'rgba(35, 19, 25, 0.18)';
+          ctx.shadowBlur = Math.round(W * 0.006);
+          ctx.shadowOffsetX = 1;
+          ctx.shadowOffsetY = Math.round(H * 0.004);
+          ctx.drawImage(gIm, drawX, drawY, targetW, targetH);
+          ctx.restore();
+        } else {
+          ctx.drawImage(gIm, drawX, drawY, targetW, targetH);
+        }
       }
 
-      return canvas.toDataURL('image/jpeg', 0.84).split(',')[1];
+      if (studioLighting) {
+        // Warm champagne ceiling spotlight glow + gentle salon vignette so garments harmonize with room atmosphere
+        ctx.save();
+        ctx.globalCompositeOperation = 'soft-light';
+        const spot = ctx.createRadialGradient(W * 0.62, H * 0.18, W * 0.05, W * 0.55, H * 0.48, H * 0.85);
+        spot.addColorStop(0, 'rgba(255, 244, 236, 0.34)');
+        spot.addColorStop(0.55, 'rgba(248, 228, 224, 0.08)');
+        spot.addColorStop(1, 'rgba(46, 26, 33, 0.28)');
+        ctx.fillStyle = spot;
+        ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+
+        ctx.save();
+        const vig = ctx.createRadialGradient(W * 0.5, H * 0.48, W * 0.36, W * 0.5, H * 0.5, H * 0.78);
+        vig.addColorStop(0, 'rgba(0,0,0,0)');
+        vig.addColorStop(1, 'rgba(38, 22, 28, 0.16)');
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+      }
+
+      return studioLighting
+        ? canvas.toDataURL('image/png')
+        : canvas.toDataURL('image/jpeg', 0.85);
+    }
+
+    async function renderHangerCompositeBase64(W = 720, H = 900) {
+      const url = await renderHangerCompositeDataUrl(W, H, false);
+      return url.split(',')[1];
     }
 
     async function renderImageSrcToJpegBase64(src) {
@@ -4552,55 +4656,158 @@
       }
     }
 
+    // Dynamically query ModelService.ListModels so deprecated preview model IDs never cause 404s!
+    async function discoverAvailableImageModels(key) {
+      if (aiRealizeState.cachedModelsKey === key && aiRealizeState.cachedGenModels) {
+        return {
+          genModels: aiRealizeState.cachedGenModels,
+          imagenModels: aiRealizeState.cachedImagenModels
+        };
+      }
+
+      const baseUrl = "https://generativelanguage.googleapis.com/v1beta/models";
+      let genModels = [];
+      let imagenModels = [];
+
+      try {
+        const res = await fetch(`${baseUrl}?pageSize=100&key=${encodeURIComponent(key)}`);
+        if (!res.ok) {
+          const errJson = await res.json().catch(() => ({}));
+          const msg = errJson?.error?.message || `HTTP ${res.status}`;
+          if (res.status === 400 && /API key not valid|API_KEY_INVALID/i.test(msg)) {
+            throw new Error('INVALID_KEY');
+          }
+        } else {
+          const data = await res.json();
+          const allModels = data?.models || [];
+          for (const m of allModels) {
+            const id = String(m.name || '').replace(/^models\//, '');
+            const methods = m.supportedGenerationMethods || [];
+            const low = id.toLowerCase();
+            if (low.includes('image') && !low.includes('imagen') && methods.includes('generateContent')) {
+              genModels.push(id);
+            } else if (low.includes('imagen') && (methods.includes('predict') || methods.includes('generateImages'))) {
+              imagenModels.push(id);
+            }
+          }
+
+          // Sort Gemini image models: prefer newer versions & flash-image first
+          const scoreGen = (id) => {
+            let s = 0;
+            if (id.includes('3.1') || id.includes('3-')) s += 40;
+            if (id.includes('2.5')) s += 30;
+            if (id.includes('flash-image')) s += 20;
+            if (!id.includes('preview') && !id.includes('exp')) s += 10;
+            return s;
+          };
+          genModels.sort((a, b) => scoreGen(b) - scoreGen(a));
+
+          const scoreIm = (id) => {
+            let s = 0;
+            if (id.includes('4.0')) s += 30;
+            if (id.includes('fast')) s += 10;
+            if (id.includes('3.0')) s += 20;
+            return s;
+          };
+          imagenModels.sort((a, b) => scoreIm(b) - scoreIm(a));
+        }
+      } catch (err) {
+        if (err.message === 'INVALID_KEY') throw err;
+      }
+
+      // Safe up-to-date fallbacks only if ListModels returned empty
+      if (genModels.length === 0) {
+        genModels = ["gemini-2.5-flash-image", "gemini-3-pro-image-preview"];
+      }
+      if (imagenModels.length === 0) {
+        imagenModels = ["imagen-4.0-generate-001", "imagen-3.0-generate-002"];
+      }
+
+      aiRealizeState.cachedModelsKey = key;
+      aiRealizeState.cachedGenModels = genModels;
+      aiRealizeState.cachedImagenModels = imagenModels;
+      return { genModels, imagenModels };
+    }
+
     async function callGeminiImageGeneration(promptText, refJpegBase64 = null) {
       const key = getEffectiveGeminiKey();
       const baseUrl = "https://generativelanguage.googleapis.com/v1beta/models";
+      const { genModels, imagenModels } = await discoverAvailableImageModels(key);
 
-      // 1. Try multimodal image-to-image / text-to-image models first so reference garment shapes & colors are preserved!
-      const geminiImgModels = [
-        "gemini-2.5-flash-image",
-        "gemini-2.5-flash-image-preview",
-        "gemini-2.0-flash-preview-image-generation"
-      ];
+      let quotaOrBillingErr = '';
+      let primaryActionableErr = '';
+      let fallbackNotFoundErr = '';
 
-      let lastErrMsg = '';
-      for (const modelName of geminiImgModels) {
-        try {
-          const parts = [{ text: promptText }];
-          if (refJpegBase64) {
-            parts.push({ inlineData: { mimeType: "image/jpeg", data: refJpegBase64 } });
-          }
-          const res = await fetch(`${baseUrl}/${modelName}:generateContent?key=${encodeURIComponent(key)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts }],
-              generationConfig: { responseModalities: ["TEXT", "IMAGE"] }
-            })
-          });
-          if (!res.ok) {
-            const errJson = await res.json().catch(() => ({}));
-            lastErrMsg = errJson?.error?.message || `HTTP ${res.status}`;
-            if (res.status === 400 && /API key not valid|API_KEY_INVALID/i.test(lastErrMsg)) {
-              throw new Error('INVALID_KEY');
+      const classifyError = (status, msg, modelName) => {
+        if (status === 400 && /API key not valid|API_KEY_INVALID/i.test(msg)) {
+          return 'INVALID_KEY';
+        }
+        if (
+          status === 429 ||
+          /quota|RESOURCE_EXHAUSTED|limit:\s*0|billed users|billing/i.test(msg)
+        ) {
+          if (!quotaOrBillingErr) quotaOrBillingErr = `${modelName}: ${msg}`;
+          return 'QUOTA_OR_BILLING';
+        }
+        if (status === 404 || /not found|not supported/i.test(msg)) {
+          fallbackNotFoundErr = `${modelName}: ${msg}`;
+          return 'NOT_FOUND';
+        }
+        if (!primaryActionableErr) primaryActionableErr = `${modelName}: ${msg}`;
+        return 'OTHER';
+      };
+
+      // 1. Multimodal Gemini Image Generation models (preserves exact garment shapes & colors!)
+      for (const modelName of genModels) {
+        for (const modalities of [["TEXT", "IMAGE"], ["IMAGE"]]) {
+          try {
+            const parts = [{ text: promptText }];
+            if (refJpegBase64) {
+              parts.push({ inlineData: { mimeType: "image/jpeg", data: refJpegBase64 } });
             }
-            continue;
+            const res = await fetch(`${baseUrl}/${modelName}:generateContent?key=${encodeURIComponent(key)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts }],
+                generationConfig: { responseModalities: modalities }
+              })
+            });
+
+            if (!res.ok) {
+              const errJson = await res.json().catch(() => ({}));
+              const msg = errJson?.error?.message || `HTTP ${res.status}`;
+              const kind = classifyError(res.status, msg, modelName);
+              if (kind === 'INVALID_KEY') throw new Error('INVALID_KEY');
+              // Only retry same model with ["IMAGE"] if 400 complained about modalities
+              if (res.status === 400 && modalities.length === 2 && /modalit/i.test(msg)) {
+                continue;
+              }
+              break;
+            }
+
+            const data = await res.json();
+            const candParts = data?.candidates?.[0]?.content?.parts || [];
+            const imgPart = candParts.find(p => p.inlineData && p.inlineData.data);
+            if (imgPart) {
+              const mime = imgPart.inlineData.mimeType || 'image/png';
+              return `data:${mime};base64,${imgPart.inlineData.data}`;
+            }
+            const finishReason = data?.candidates?.[0]?.finishReason || '';
+            if (finishReason && !primaryActionableErr) {
+              primaryActionableErr = `${modelName}: 画像出力がブロックされました (${finishReason})`;
+            }
+            break;
+          } catch (err) {
+            if (err.message === 'INVALID_KEY') throw err;
+            if (!primaryActionableErr) primaryActionableErr = err.message;
+            break;
           }
-          const data = await res.json();
-          const candParts = data?.candidates?.[0]?.content?.parts || [];
-          const imgPart = candParts.find(p => p.inlineData && p.inlineData.data);
-          if (imgPart) {
-            const mime = imgPart.inlineData.mimeType || 'image/png';
-            return `data:${mime};base64,${imgPart.inlineData.data}`;
-          }
-        } catch (err) {
-          if (err.message === 'INVALID_KEY') throw err;
-          lastErrMsg = err.message;
         }
       }
 
-      // 2. Fallback to Imagen 4 / Imagen 3 predict endpoint
-      for (const imModel of ["imagen-4.0-generate-001", "imagen-3.0-generate-002"]) {
+      // 2. Fallback to Imagen predict models (text-to-image)
+      for (const imModel of imagenModels) {
         try {
           const res = await fetch(`${baseUrl}/${imModel}:predict?key=${encodeURIComponent(key)}`, {
             method: 'POST',
@@ -4610,14 +4817,47 @@
               parameters: { sampleCount: 1, aspectRatio: "3:4" }
             })
           });
-          if (!res.ok) continue;
+          if (!res.ok) {
+            const errJson = await res.json().catch(() => ({}));
+            const msg = errJson?.error?.message || `HTTP ${res.status}`;
+            const kind = classifyError(res.status, msg, imModel);
+            if (kind === 'INVALID_KEY') throw new Error('INVALID_KEY');
+            continue;
+          }
           const data = await res.json();
           const b64 = data?.predictions?.[0]?.bytesBase64Encoded;
           if (b64) return `data:image/png;base64,${b64}`;
-        } catch {}
+        } catch (err) {
+          if (err.message === 'INVALID_KEY') throw err;
+        }
       }
 
-      throw new Error(lastErrMsg || '画像生成モデルからの応答を取得できませんでした');
+      if (quotaOrBillingErr) {
+        const e = new Error(quotaOrBillingErr);
+        e.code = 'QUOTA_OR_BILLING';
+        throw e;
+      }
+      throw new Error(primaryActionableErr || fallbackNotFoundErr || '利用可能な画像生成モデルから画像を取得できませんでした');
+    }
+
+    function formatGeminiRealizeError(err, allowStudioFallback = false) {
+      if (err.message === 'INVALID_KEY') {
+        return 'APIキーが無効のようです。入力したキーに余分な空白がないか確認してもう一度保存してください。';
+      }
+      if (err.code === 'QUOTA_OR_BILLING' || /limit:\s*0|billed users|RESOURCE_EXHAUSTED|quota/i.test(err.message || '')) {
+        const isZeroLimit = /limit:\s*0|billed users/i.test(err.message || '');
+        if (isZeroLimit) {
+          return [
+            '【APIキーは有効ですが、無料枠の画像生成制限にかかりました】',
+            'Google AI Studioの現在の仕様では、請求先未連携（Free Tier）のAPIキーだと画像生成モデル（Gemini Image / Imagen）の上限が「0回（有料Tier 1限定）」に設定されているためGoogle側で拒否されました。',
+            allowStudioFallback
+              ? '\n下のボタンから、APIキー不要・無料で「照明＆立体陰影つきの高画質ブティックスナップ」をすぐに作成・保存できます！'
+              : '\n（AI画像生成を使う場合はGoogle AI StudioのBilling設定でTier 1を有効にするか、通常の写真アップロード＋自動透過をご利用ください）'
+          ].join('\n');
+        }
+        return `APIのレート上限（アクセス集中・回数制限）に達しました。1分ほど待ってから再試行してください。\n詳細: ${err.message}`;
+      }
+      return `実写化エラー（${err.message}）。もう一度お試しください。`;
     }
 
     function describeClosetItemForPrompt(item) {
@@ -4652,6 +4892,7 @@
       $('ai-realize-mode-bar').classList.add('hidden');
       $('ai-realize-actions').classList.add('hidden');
       $('ai-realize-result-img').classList.add('hidden');
+      $('btn-ai-fallback-studio').classList.add('hidden');
       $('ai-realize-modal').classList.remove('hidden');
       lucide.createIcons();
 
@@ -4679,7 +4920,6 @@
         const genDataUrl = await callGeminiImageGeneration(prompt, refB64);
         state.lastRealizedSnapDataUrl = genDataUrl;
 
-        // Automatically remove white studio background & trim whitespace for Closet/Hanger!
         const cutOut = await processGarmentImage(genDataUrl, $('cl-auto-cutout').checked);
         setClosetImagePreview(cutOut, genDataUrl);
 
@@ -4695,10 +4935,8 @@
         $('ai-realize-placeholder').classList.remove('hidden');
         if (err.message === 'INVALID_KEY') {
           $('ai-realize-key-box').classList.remove('hidden');
-          $('ai-realize-Summary').textContent = 'APIキーが無効のようです。正しいGemini APIキーを入力して再試行してください。';
-        } else {
-          $('ai-realize-Summary').textContent = `実写化エラー：${err.message}`;
         }
+        $('ai-realize-Summary').textContent = formatGeminiRealizeError(err, false);
       } finally {
         aiRealizeState.running = false;
       }
@@ -4715,20 +4953,27 @@
       }
 
       aiRealizeState.context = 'hanger';
-      $('ai-realize-title').textContent = `コーデ案 ${state.activeSlot} の商品実写化`;
-      $('ai-realize-sub').textContent = `${items.length}点のアイテムを本物のファブリック＆ブティック照明で実写化します`;
+      $('ai-realize-title').textContent = `コーデ案 ${state.activeSlot} の商品実写化＆スナップ`;
+      $('ai-realize-sub').textContent = `${items.length}点のアイテムでブティックスナップを生成します`;
       $('ai-realize-mode-bar').classList.remove('hidden');
       $('ai-realize-actions').classList.add('hidden');
       $('ai-realize-result-img').classList.add('hidden');
+      $('btn-ai-fallback-studio').classList.add('hidden');
       $('ai-realize-modal').classList.remove('hidden');
       updateAiRealizeModeTabsUI();
       lucide.createIcons();
+
+      if (aiRealizeState.mode === 'studio') {
+        await executeHangerRealization();
+        return;
+      }
 
       if (!getEffectiveGeminiKey()) {
         $('ai-realize-key-box').classList.remove('hidden');
         $('ai-realize-loading').classList.add('hidden');
         $('ai-realize-placeholder').classList.remove('hidden');
-        $('ai-realize-Summary').textContent = '初回のみ上の欄にGemini APIキー（無料）を設定すると、試着室のコーデやイラスト服を本物の写真に実写化できます。';
+        $('ai-realize-Summary').textContent = 'AI実写化を使う場合は上にGemini APIキーを設定してください。\nAPIキーなしですぐに1枚の写真として書き出したい場合は、右上の「📸 照明スナップ(無料)」または下のボタンが使えます！';
+        $('btn-ai-fallback-studio').classList.remove('hidden');
         return;
       }
 
@@ -4738,7 +4983,7 @@
     function updateAiRealizeModeTabsUI() {
       document.querySelectorAll('.ai-rmode-btn').forEach(btn => {
         const active = btn.dataset.rmode === aiRealizeState.mode;
-        btn.className = `ai-rmode-btn py-2 px-2.5 rounded-xl text-[11px] transition ${
+        btn.className = `ai-rmode-btn py-2 px-1.5 rounded-xl text-[10px] transition whitespace-nowrap ${
           active ? 'font-bold bg-cocoa text-white shadow-sm' : 'font-medium text-taupe hover:text-cocoa'
         }`;
       });
@@ -4753,6 +4998,7 @@
 
       $('ai-realize-key-box').classList.add('hidden');
       $('ai-realize-placeholder').classList.add('hidden');
+      $('btn-ai-fallback-studio').classList.add('hidden');
       $('ai-realize-result-img').classList.add('hidden');
       $('ai-realize-actions').classList.add('hidden');
       $('ai-realize-loading').classList.remove('hidden');
@@ -4760,8 +5006,30 @@
       try {
         aiRealizeState.running = true;
 
+        if (aiRealizeState.mode === 'studio') {
+          $('ai-realize-loading-text').textContent = 'ブティック照明・立体ドロップシャドウ・床面反射を合成中...';
+          const studioSnapUrl = await renderHangerCompositeDataUrl(1080, 1350, true);
+          state.lastRealizedSnapDataUrl = studioSnapUrl;
+
+          $('ai-realize-loading').classList.add('hidden');
+          $('ai-realize-result-img').src = studioSnapUrl;
+          $('ai-realize-result-img').classList.remove('hidden');
+          $('ai-realize-actions').classList.remove('hidden');
+          $('btn-ai-realize-apply-bg').classList.add('hidden');
+          showToast('高画質ブティック照明スナップを作成しました！');
+          return;
+        }
+
+        if (!getEffectiveGeminiKey()) {
+          $('ai-realize-loading').classList.add('hidden');
+          $('ai-realize-key-box').classList.remove('hidden');
+          $('ai-realize-placeholder').classList.remove('hidden');
+          $('ai-realize-Summary').textContent = 'AI実写化にはGemini APIキーを入力してください（右上の「📸 照明スナップ(無料)」はキー不要で使えます）。';
+          $('btn-ai-fallback-studio').classList.remove('hidden');
+          return;
+        }
+
         if (aiRealizeState.mode === 'items') {
-          // Individually photorealize every sample/SVG/flat item currently hung in the active Hanger slot & update Closet!
           let doneCount = 0;
           for (const item of items) {
             doneCount++;
@@ -4775,8 +5043,7 @@
             state.lastRealizedSnapDataUrl = cutOut;
           }
           $('ai-realize-loading').classList.add('hidden');
-          const previewCompositeB64 = await renderHangerCompositeBase64(720, 900);
-          const compUrl = `data:image/jpeg;base64,${previewCompositeB64}`;
+          const compUrl = await renderHangerCompositeDataUrl(1080, 1350, true);
           state.lastRealizedSnapDataUrl = compUrl;
           $('ai-realize-result-img').src = compUrl;
           $('ai-realize-result-img').classList.remove('hidden');
@@ -4784,8 +5051,7 @@
           $('btn-ai-realize-apply-bg').classList.add('hidden');
           showToast(`${items.length}点のアイテムを実写商品化してクローゼット＆試着室に反映しました！`);
         } else {
-          // Mode 'boutique': Photorealize the entire Hanger boutique fitting-room scene with the exact placed items!
-          $('ai-realize-loading-text').textContent = '試着室に掛かったアイテムをリアルなブティック空間写真に実写化中...';
+          $('ai-realize-loading-text').textContent = '利用可能な最新画像モデルを検出してブティック空間を実写化中...';
           const compositeB64 = await renderHangerCompositeBase64(720, 900);
           const hangingDescs = items.filter(i => i.closetCat !== 'bag' && i.closetCat !== 'shoes').map(describeClosetItemForPrompt);
           const bagDescs = items.filter(i => i.closetCat === 'bag').map(describeClosetItemForPrompt);
@@ -4807,7 +5073,6 @@
           $('ai-realize-result-img').src = snapDataUrl;
           $('ai-realize-result-img').classList.remove('hidden');
           $('ai-realize-actions').classList.remove('hidden');
-          $('btn-ai-realize-apply-bg').textContent = 'この実写写真を「文字・ボタンなし」で保存する';
           $('btn-ai-realize-apply-bg').classList.add('hidden');
           showToast('ブティック試着室の実写スナップを生成しました！');
         }
@@ -4816,10 +5081,9 @@
         $('ai-realize-placeholder').classList.remove('hidden');
         if (err.message === 'INVALID_KEY') {
           $('ai-realize-key-box').classList.remove('hidden');
-          $('ai-realize-Summary').textContent = 'Gemini APIキーが無効です。キーを確認してもう一度保存してください。';
-        } else {
-          $('ai-realize-Summary').textContent = `実写化に失敗しました（${err.message}）。もう一度お試しください。`;
         }
+        $('ai-realize-Summary').textContent = formatGeminiRealizeError(err, true);
+        $('btn-ai-fallback-studio').classList.remove('hidden');
       } finally {
         aiRealizeState.running = false;
       }
@@ -4829,14 +5093,19 @@
     $('btn-cl-ai-realize-item').addEventListener('click', runSingleItemRealizationInEditor);
     $('btn-close-ai-realize').addEventListener('click', () => $('ai-realize-modal').classList.add('hidden'));
 
+    $('btn-ai-fallback-studio').addEventListener('click', () => {
+      if (aiRealizeState.running) return;
+      aiRealizeState.mode = 'studio';
+      updateAiRealizeModeTabsUI();
+      executeHangerRealization();
+    });
+
     document.querySelectorAll('.ai-rmode-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         if (aiRealizeState.running) return;
         aiRealizeState.mode = btn.dataset.rmode;
         updateAiRealizeModeTabsUI();
-        if (getEffectiveGeminiKey()) {
-          executeHangerRealization();
-        }
+        executeHangerRealization();
       });
     });
 
@@ -4844,6 +5113,7 @@
       const k = $('input-inline-gemini-key').value.trim();
       if (!k) { showToast('APIキーを入力してください'); return; }
       state.geminiApiKey = k;
+      aiRealizeState.cachedModelsKey = '';
       try { localStorage.setItem(GEMINI_KEY_STORAGE_KEY, k); } catch {}
       $('input-settings-gemini-key').value = k;
       showToast('APIキーを端末に保存しました');
@@ -4854,6 +5124,7 @@
     $('btn-save-settings-gemini-key').addEventListener('click', () => {
       const k = $('input-settings-gemini-key').value.trim();
       state.geminiApiKey = k;
+      aiRealizeState.cachedModelsKey = '';
       try {
         if (k) localStorage.setItem(GEMINI_KEY_STORAGE_KEY, k);
         else localStorage.removeItem(GEMINI_KEY_STORAGE_KEY);
@@ -4872,7 +5143,7 @@
       a.href = state.lastRealizedSnapDataUrl;
       a.download = `boutique-realized-${todayStr()}.png`;
       a.click();
-      showToast('実写化画像を保存しました');
+      showToast('画像を保存しました');
     });
 
     $('btn-ai-realize-apply-bg').addEventListener('click', () => {
@@ -5331,6 +5602,387 @@
       return d;
     }
 
+    // ==================== RING BACK-BAND OCCLUSION ENGINE (指輪の裏側マスク) ====================
+    const jewelryDecodedCache = new Map();
+    const jewelryOccludedCache = new Map();
+
+    function analyzeRingHoleTopology(rgba, w, h) {
+      let rMinX = w, rMaxX = -1, rMinY = h, rMaxY = -1, opaqueCount = 0;
+      const opaque = new Uint8Array(w * h);
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const i = y * w + x;
+          if (rgba[i * 4 + 3] >= 45) {
+            opaque[i] = 1;
+            opaqueCount++;
+            if (x < rMinX) rMinX = x;
+            if (x > rMaxX) rMaxX = x;
+            if (y < rMinY) rMinY = y;
+            if (y > rMaxY) rMaxY = y;
+          }
+        }
+      }
+      if (opaqueCount < 20) return { hasHole: false };
+
+      const rW = Math.max(1, rMaxX - rMinX + 1);
+      const rH = Math.max(1, rMaxY - rMinY + 1);
+
+      const findEnclosedHole = (solidMask) => {
+        const pw = w + 2, ph = h + 2;
+        const pad = new Uint8Array(pw * ph);
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            pad[(y + 1) * pw + (x + 1)] = solidMask[y * w + x];
+          }
+        }
+        // 1px dilation seals tiny 1-2px highlight gaps between pearls or prongs
+        const dil = new Uint8Array(pad);
+        for (let y = 1; y < ph - 1; y++) {
+          for (let x = 1; x < pw - 1; x++) {
+            const p = y * pw + x;
+            if (pad[p - 1] || pad[p + 1] || pad[p - pw] || pad[p + pw]) dil[p] = 1;
+          }
+        }
+        const ext = new Uint8Array(pw * ph);
+        const q = new Int32Array(pw * ph);
+        let qh = 0, qt = 0;
+        ext[0] = 1;
+        q[qt++] = 0;
+        while (qh < qt) {
+          const cur = q[qh++];
+          const cx = cur % pw, cy = (cur / pw) | 0;
+          if (cx > 0 && !dil[cur - 1] && !ext[cur - 1]) { ext[cur - 1] = 1; q[qt++] = cur - 1; }
+          if (cx < pw - 1 && !dil[cur + 1] && !ext[cur + 1]) { ext[cur + 1] = 1; q[qt++] = cur + 1; }
+          if (cy > 0 && !dil[cur - pw] && !ext[cur - pw]) { ext[cur - pw] = 1; q[qt++] = cur - pw; }
+          if (cy < ph - 1 && !dil[cur + pw] && !ext[cur + pw]) { ext[cur + pw] = 1; q[qt++] = cur + pw; }
+        }
+
+        const cand = new Uint8Array(w * h);
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const p = (y + 1) * pw + (x + 1);
+            if (!dil[p] && !ext[p]) cand[y * w + x] = 1;
+          }
+        }
+
+        const vis = new Uint8Array(w * h);
+        const bfs = new Int32Array(w * h);
+        let bestComp = null;
+        for (let y = rMinY; y <= rMaxY; y++) {
+          for (let x = rMinX; x <= rMaxX; x++) {
+            const idx = y * w + x;
+            if (cand[idx] && !vis[idx]) {
+              let bh = 0, bt = 0;
+              vis[idx] = 1;
+              bfs[bt++] = idx;
+              while (bh < bt) {
+                const c = bfs[bh++];
+                const cx = c % w, cy = (c / w) | 0;
+                if (cx > 0 && cand[c - 1] && !vis[c - 1]) { vis[c - 1] = 1; bfs[bt++] = c - 1; }
+                if (cx < w - 1 && cand[c + 1] && !vis[c + 1]) { vis[c + 1] = 1; bfs[bt++] = c + 1; }
+                if (cy > 0 && cand[c - w] && !vis[c - w]) { vis[c - w] = 1; bfs[bt++] = c - w; }
+                if (cy < h - 1 && cand[c + w] && !vis[c + w]) { vis[c + w] = 1; bfs[bt++] = c + w; }
+              }
+              if (!bestComp || bt > bestComp.length) {
+                bestComp = bfs.slice(0, bt);
+              }
+            }
+          }
+        }
+
+        if (!bestComp || bestComp.length < Math.max(30, Math.round(rW * rH * 0.018))) return null;
+
+        const hm = new Uint8Array(w * h);
+        for (let k = 0; k < bestComp.length; k++) hm[bestComp[k]] = 1;
+
+        const exp = new Uint8Array(hm);
+        let hxMin = w, hxMax = -1, hyMin = h, hyMax = -1;
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const i = y * w + x;
+            if (!solidMask[i] && (hm[i] || (x > 0 && hm[i - 1]) || (x < w - 1 && hm[i + 1]) || (y > 0 && hm[i - w]) || (y < h - 1 && hm[i + w]))) {
+              exp[i] = 1;
+              if (x < hxMin) hxMin = x;
+              if (x > hxMax) hxMax = x;
+              if (y < hyMin) hyMin = y;
+              if (y > hyMax) hyMax = y;
+            } else {
+              exp[i] = 0;
+            }
+          }
+        }
+        if (hxMax < hxMin) return null;
+        if ((hxMax - hxMin + 1) < rW * 0.30 || (hyMax - hyMin + 1) < Math.max(3, rH * 0.06)) return null;
+        return { holeMask: exp, xL: hxMin, xR: hxMax, hyMin, hyMax };
+      };
+
+      // Pass 1: Pure alpha hole detection (protects white pearls & diamonds)
+      let res = findEnclosedHole(opaque);
+      let wasWhiteHole = false;
+      let flatWhite = null;
+
+      // Pass 2: Fallback for un-punched flat studio-white inner hole
+      if (!res) {
+        flatWhite = new Uint8Array(w * h);
+        const solidNoWhite = new Uint8Array(opaque);
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const i = y * w + x;
+            if (!opaque[i]) continue;
+            const p = i * 4;
+            const r = rgba[p], g = rgba[p + 1], b = rgba[p + 2];
+            const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+            if (mx >= 236 && (mx - mn) <= 12) {
+              const gx = x > 0 ? Math.abs(r - rgba[p - 4]) + Math.abs(g - rgba[p - 3]) + Math.abs(b - rgba[p - 2]) : 0;
+              const gy = y > 0 ? Math.abs(r - rgba[p - w * 4]) + Math.abs(g - rgba[p - w * 4 + 1]) + Math.abs(b - rgba[p - w * 4 + 2]) : 0;
+              if (gx <= 10 && gy <= 10) {
+                flatWhite[i] = 1;
+                solidNoWhite[i] = 0;
+              }
+            }
+          }
+        }
+        res = findEnclosedHole(solidNoWhite);
+        if (res) wasWhiteHole = true;
+      }
+
+      if (!res) {
+        return { hasHole: false, rMinX, rMaxX, rMinY, rMaxY, rW, rH };
+      }
+
+      const { holeMask, xL, xR } = res;
+      const edgeBand = Math.max(1, Math.round((xR - xL) * 0.04));
+      const leftYs = [], rightYs = [];
+      const colHoleMinY = new Int32Array(w).fill(-1);
+      const colHoleMaxY = new Int32Array(w).fill(-1);
+
+      for (let x = xL; x <= xR; x++) {
+        let cMin = h, cMax = -1;
+        for (let y = rMinY; y <= rMaxY; y++) {
+          if (holeMask[y * w + x]) {
+            if (y < cMin) cMin = y;
+            if (y > cMax) cMax = y;
+            if (x <= xL + edgeBand) leftYs.push(y);
+            if (x >= xR - edgeBand) rightYs.push(y);
+          }
+        }
+        if (cMax >= cMin) {
+          colHoleMinY[x] = cMin;
+          colHoleMaxY[x] = cMax;
+        }
+      }
+
+      const median = (arr, fallback) => {
+        if (!arr.length) return fallback;
+        const s = [...arr].sort((a, b) => a - b);
+        return s[(s.length / 2) | 0];
+      };
+      const midFallback = 0.5 * (rMinY + rMaxY);
+      const yL = median(leftYs, midFallback);
+      const yR = median(rightYs, midFallback);
+
+      const m0 = Math.round(xL + 0.2 * (xR - xL));
+      const m1 = Math.round(xR - 0.2 * (xR - xL));
+      const topThicks = [], botThicks = [];
+      for (let x = m0; x <= m1; x++) {
+        const ht = colHoleMinY[x], hb = colHoleMaxY[x];
+        if (ht < 0) continue;
+        let topMin = ht, botMax = hb;
+        for (let y = rMinY; y < ht; y++) {
+          if (opaque[y * w + x] && !holeMask[y * w + x]) { topMin = y; break; }
+        }
+        for (let y = rMaxY; y > hb; y--) {
+          if (opaque[y * w + x] && !holeMask[y * w + x]) { botMax = y; break; }
+        }
+        topThicks.push(ht - topMin);
+        botThicks.push(botMax - hb);
+      }
+      const medTop = median(topThicks, 10);
+      const medBot = median(botThicks, 5);
+      const autoSide = (medBot > medTop * 1.35) ? 'top' : 'bottom';
+
+      return {
+        hasHole: true,
+        wasWhiteHole,
+        holeMask,
+        flatWhite,
+        xL, xR, yL, yR,
+        colHoleMinY, colHoleMaxY,
+        rMinX, rMaxX, rMinY, rMaxY, rW, rH,
+        autoSide
+      };
+    }
+
+    function buildOccludedJewelryDataUrl(decoded, occMode = 'auto', occOffset = 0) {
+      if (!decoded || occMode === 'off') return decoded?.origSrc || '';
+      const { rgba, w, h, topo, origSrc } = decoded;
+      if (!topo.hasHole && occMode === 'auto') return origSrc;
+
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      const imgData = ctx.createImageData(w, h);
+      const out = imgData.data;
+      out.set(rgba);
+
+      const { rMinX, rMaxX, rMinY, rMaxY, rW, rH } = topo;
+      const shiftPx = (Number(occOffset || 0) / 100) * rH;
+
+      if (topo.hasHole) {
+        const { holeMask, wasWhiteHole, flatWhite, xL, xR, yL, yR, colHoleMinY, colHoleMaxY, autoSide } = topo;
+        if (wasWhiteHole) {
+          for (let i = 0; i < w * h; i++) {
+            if (holeMask[i] || (flatWhite && flatWhite[i] && (
+              (i > 0 && holeMask[i - 1]) || (i < w * h - 1 && holeMask[i + 1]) ||
+              (i >= w && holeMask[i - w]) || (i < w * (h - 1) && holeMask[i + w])
+            ))) {
+              out[i * 4 + 3] = 0;
+            }
+          }
+        }
+
+        const backSide = (occMode === 'bottom' || occMode === 'top') ? occMode : autoSide;
+        const feather = Math.max(1.6, rH * 0.026);
+        const yCut = new Float32Array(w);
+
+        if (backSide === 'bottom') {
+          for (let x = 0; x < w; x++) {
+            if (x >= xL && x <= xR) {
+              const ht = colHoleMinY[x], hb = colHoleMaxY[x];
+              const base = ht >= 0
+                ? (ht + Math.max(1.0, 0.38 * (hb - ht)))
+                : (yL * (1 - (x - xL) / Math.max(1, xR - xL)) + yR * ((x - xL) / Math.max(1, xR - xL)));
+              yCut[x] = base - shiftPx;
+            } else if (x < xL) {
+              const u = Math.min(1, (xL - x) / Math.max(1, xL - rMinX));
+              yCut[x] = yL + 0.028 * rH * (1 - u * u) - 0.062 * rH * (u * u) - shiftPx;
+            } else {
+              const u = Math.min(1, (x - xR) / Math.max(1, rMaxX - xR));
+              yCut[x] = yR + 0.028 * rH * (1 - u * u) - 0.062 * rH * (u * u) - shiftPx;
+            }
+          }
+          for (let x = 0; x < w; x++) {
+            const yc = yCut[x];
+            const inSpan = (x >= xL + 2 && x <= xR - 2 && Math.abs(occOffset) < 0.5);
+            for (let y = Math.max(0, Math.floor(yc)); y < h; y++) {
+              const p = (y * w + x) * 4 + 3;
+              if (inSpan) out[p] = 0;
+              else out[p] = Math.round(out[p] * Math.max(0, 1 - (y - yc) / feather));
+            }
+          }
+        } else {
+          for (let x = 0; x < w; x++) {
+            if (x >= xL && x <= xR) {
+              const ht = colHoleMinY[x], hb = colHoleMaxY[x];
+              const base = hb >= 0
+                ? (hb - Math.max(1.0, 0.38 * (hb - ht)))
+                : (yL * (1 - (x - xL) / Math.max(1, xR - xL)) + yR * ((x - xL) / Math.max(1, xR - xL)));
+              yCut[x] = base + shiftPx;
+            } else if (x < xL) {
+              const u = Math.min(1, (xL - x) / Math.max(1, xL - rMinX));
+              yCut[x] = yL - 0.028 * rH * (1 - u * u) + 0.062 * rH * (u * u) + shiftPx;
+            } else {
+              const u = Math.min(1, (x - xR) / Math.max(1, rMaxX - xR));
+              yCut[x] = yR - 0.028 * rH * (1 - u * u) + 0.062 * rH * (u * u) + shiftPx;
+            }
+          }
+          for (let x = 0; x < w; x++) {
+            const yc = yCut[x];
+            const inSpan = (x >= xL + 2 && x <= xR - 2 && Math.abs(occOffset) < 0.5);
+            const yLim = Math.min(h - 1, Math.ceil(yc));
+            for (let y = 0; y <= yLim; y++) {
+              const p = (y * w + x) * 4 + 3;
+              if (inSpan) out[p] = 0;
+              else out[p] = Math.round(out[p] * Math.max(0, 1 - (yc - y) / feather));
+            }
+          }
+        }
+      } else {
+        const feather = Math.max(2.0, rH * 0.035);
+        const cx = 0.5 * (rMinX + rMaxX);
+        const halfW = Math.max(1, 0.5 * rW);
+        if (occMode === 'bottom') {
+          const baseMid = rMinY + 0.62 * rH - shiftPx;
+          for (let x = 0; x < w; x++) {
+            const u = Math.min(1, Math.abs(x - cx) / halfW);
+            const yc = baseMid - 0.08 * rH * (u * u);
+            for (let y = Math.max(0, Math.floor(yc)); y < h; y++) {
+              const p = (y * w + x) * 4 + 3;
+              out[p] = Math.round(out[p] * Math.max(0, 1 - (y - yc) / feather));
+            }
+          }
+        } else if (occMode === 'top') {
+          const baseMid = rMinY + 0.38 * rH + shiftPx;
+          for (let x = 0; x < w; x++) {
+            const u = Math.min(1, Math.abs(x - cx) / halfW);
+            const yc = baseMid + 0.08 * rH * (u * u);
+            const yLim = Math.min(h - 1, Math.ceil(yc));
+            for (let y = 0; y <= yLim; y++) {
+              const p = (y * w + x) * 4 + 3;
+              out[p] = Math.round(out[p] * Math.max(0, 1 - (yc - y) / feather));
+            }
+          }
+        }
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+      return c.toDataURL('image/png');
+    }
+
+    function ensureDecodedJewelryEntry(item) {
+      if (!item?.image) return Promise.resolve(null);
+      const srcKey = `${item.id}::${item.updatedAt || 0}::${item.image.length}`;
+      if (jewelryDecodedCache.has(srcKey)) return jewelryDecodedCache.get(srcKey);
+
+      const p = (async () => {
+        const img = await loadCorsSafeImage(item.image);
+        if (!img) return null;
+        try {
+          const maxD = 460;
+          let w = img.naturalWidth || img.width || 300;
+          let h = img.naturalHeight || img.height || 300;
+          if (w > maxD || h > maxD) {
+            if (w > h) { h = Math.round(h * (maxD / w)); w = maxD; }
+            else { w = Math.round(w * (maxD / h)); h = maxD; }
+          }
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const rgba = ctx.getImageData(0, 0, w, h).data;
+          const topo = analyzeRingHoleTopology(rgba, w, h);
+          return { rgba, w, h, topo, origSrc: item.image, srcKey };
+        } catch {
+          return null;
+        }
+      })();
+      jewelryDecodedCache.set(srcKey, p);
+      return p;
+    }
+
+    async function getJewelryWornImageAsync(item, occMode = 'auto', occOffset = 0) {
+      if (!item?.image || occMode === 'off') return item?.image || '';
+      const cacheKey = `${item.id}::${item.updatedAt || 0}::${item.image.length}::${occMode}::${occOffset}`;
+      if (jewelryOccludedCache.has(cacheKey)) return jewelryOccludedCache.get(cacheKey);
+      const decoded = await ensureDecodedJewelryEntry(item);
+      if (!decoded) return item.image;
+      const url = buildOccludedJewelryDataUrl(decoded, occMode, occOffset);
+      jewelryOccludedCache.set(cacheKey, url);
+      return url;
+    }
+
+    function getJewelryWornImageSyncOrQueue(item, occMode = 'auto', occOffset = 0) {
+      if (!item?.image || occMode === 'off') return item?.image || '';
+      const cacheKey = `${item.id}::${item.updatedAt || 0}::${item.image.length}::${occMode}::${occOffset}`;
+      if (jewelryOccludedCache.has(cacheKey)) return jewelryOccludedCache.get(cacheKey);
+
+      getJewelryWornImageAsync(item, occMode, occOffset).then((url) => {
+        const imgEl = $('jewelry-items-layer')?.querySelector(`img[data-jworn-id="${CSS.escape(item.id)}"]`);
+        if (imgEl && url && imgEl.src !== url) imgEl.src = url;
+      });
+      return item.image;
+    }
+
     function getActiveJewelryItemTransform(itemId) {
       const slotDoc = getJewelrySlotDoc(state.activeJewelrySlot);
       const list = getJewelryItems();
@@ -5344,6 +5996,8 @@
         size: saved.size !== undefined ? Number(saved.size) : defPos.size,
         rot: saved.rot !== undefined ? normalizeDeg(saved.rot) : defPos.rot,
         z: saved.z !== undefined ? Number(saved.z) : defPos.z,
+        occMode: saved.occMode || 'auto',
+        occOffset: saved.occOffset !== undefined ? Number(saved.occOffset) : 0,
         defSize: defPos.size,
         defRot: defPos.rot
       };
@@ -5357,7 +6011,9 @@
         y: patch.y !== undefined ? Math.max(4, Math.min(96, Number(patch.y))) : cur.y,
         size: patch.size !== undefined ? Math.max(4, Math.min(52, Number(patch.size))) : cur.size,
         rot: patch.rot !== undefined ? normalizeDeg(patch.rot) : cur.rot,
-        z: patch.z !== undefined ? Number(patch.z) : cur.z
+        z: patch.z !== undefined ? Number(patch.z) : cur.z,
+        occMode: patch.occMode !== undefined ? patch.occMode : cur.occMode,
+        occOffset: patch.occOffset !== undefined ? Math.max(-30, Math.min(30, Number(patch.occOffset))) : cur.occOffset
       };
       const positions = { ...(slotDoc.positions || {}), [itemId]: next };
       if (skipRender && state.mode !== 'cloud') {
@@ -5394,6 +6050,16 @@
       $('jtrans-rot-val').textContent = `${tr.rot}°`;
       $('jtrans-size-slider').value = tr.size;
       $('jtrans-size-val').textContent = `${Number(tr.size).toFixed(1)}%`;
+
+      document.querySelectorAll('.jocc-mode-btn').forEach(btn => {
+        const active = btn.dataset.joccMode === (tr.occMode || 'auto');
+        btn.className = `jocc-mode-btn px-2 py-0.5 rounded-lg text-[10px] transition ${
+          active ? 'font-bold bg-cocoa text-white shadow-sm' : 'font-medium text-taupe hover:text-cocoa'
+        }`;
+      });
+      $('jtrans-occ-offset-wrap').classList.toggle('hidden', tr.occMode === 'off');
+      $('jtrans-occ-slider').value = tr.occOffset || 0;
+      $('jtrans-occ-val').textContent = (tr.occOffset > 0 ? `+${tr.occOffset}` : `${tr.occOffset || 0}`);
     }
 
     function applyLiveDomTransformToJewelry(itemId, tr) {
@@ -5442,10 +6108,13 @@
           y: saved.y !== undefined ? Number(saved.y) : defPos.y,
           size: saved.size !== undefined ? Number(saved.size) : defPos.size,
           rot: saved.rot !== undefined ? normalizeDeg(saved.rot) : defPos.rot,
-          z: saved.z !== undefined ? Number(saved.z) : defPos.z
+          z: saved.z !== undefined ? Number(saved.z) : defPos.z,
+          occMode: saved.occMode || 'auto',
+          occOffset: saved.occOffset !== undefined ? Number(saved.occOffset) : 0
         };
         const isSelected = state.selectedJewelryStageId === item.id;
-        const isCutout = item.image && /^data:image\/(webp|png|svg)/i.test(item.image);
+        const wornImgSrc = item.image ? getJewelryWornImageSyncOrQueue(item, pos.occMode, pos.occOffset) : '';
+        const isCutout = wornImgSrc && /^data:image\/(webp|png|svg)/i.test(wornImgSrc);
 
         return `
           <div data-jstage-id="${escapeHtml(item.id)}"
@@ -5454,7 +6123,7 @@
                  isSelected ? 'ring-2 ring-white/95 rounded-2xl shadow-[0_0_0_2px_rgba(122,75,87,0.85)] p-1 bg-white/10' : ''
                }">
             ${item.image
-              ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" draggable="false" class="w-full h-auto object-contain pointer-events-none ${
+              ? `<img data-jworn-id="${escapeHtml(item.id)}" src="${escapeHtml(wornImgSrc)}" alt="${escapeHtml(item.title)}" draggable="false" class="w-full h-auto object-contain pointer-events-none ${
                   isCutout ? 'drop-shadow-[0_4px_5px_rgba(45,25,30,0.34)]' : 'rounded-full border border-white/80 shadow-card'
                 }" />`
               : `<div class="px-2 py-1 rounded-full bg-white/95 border border-roseBorder text-[9px] font-bold text-roseBrown shadow-card whitespace-nowrap flex items-center gap-1 pointer-events-none"><i data-lucide="gem" class="w-2.5 h-2.5"></i>${escapeHtml(item.title.slice(0, 8))}</div>`}
@@ -5743,6 +6412,40 @@
       });
     });
 
+    document.querySelectorAll('.jocc-mode-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = state.selectedJewelryStageId;
+        if (!id) return;
+        await saveJewelryItemTransform(id, { occMode: btn.dataset.joccMode });
+      });
+    });
+
+    $('jtrans-occ-slider').addEventListener('input', async (e) => {
+      const id = state.selectedJewelryStageId;
+      if (!id) return;
+      const offsetVal = Number(e.target.value);
+      $('jtrans-occ-val').textContent = offsetVal > 0 ? `+${offsetVal}` : `${offsetVal}`;
+      const item = getJewelryItems().find(i => i.id === id);
+      const tr = getActiveJewelryItemTransform(id);
+      if (item?.image) {
+        const url = await getJewelryWornImageAsync(item, tr.occMode, offsetVal);
+        const imgEl = $('jewelry-items-layer')?.querySelector(`img[data-jworn-id="${CSS.escape(id)}"]`);
+        if (imgEl && url) imgEl.src = url;
+      }
+    });
+
+    $('jtrans-occ-slider').addEventListener('change', async (e) => {
+      const id = state.selectedJewelryStageId;
+      if (!id) return;
+      await saveJewelryItemTransform(id, { occOffset: Number(e.target.value) });
+    });
+
+    $('btn-jocc-reset').addEventListener('click', async () => {
+      const id = state.selectedJewelryStageId;
+      if (!id) return;
+      await saveJewelryItemTransform(id, { occOffset: 0 });
+    });
+
     // Composite High-Res Hand Coordinate Snapshot Export (800x1000 PNG)
     $('btn-jewelry-download-snap').addEventListener('click', async () => {
       const slotDoc = getJewelrySlotDoc(state.activeJewelrySlot);
@@ -5775,9 +6478,10 @@
       for (let idx = 0; idx < items.length; idx++) {
         const item = items[idx];
         if (!item.image) continue;
-        const jIm = await loadIm(item.image);
-        if (!jIm) continue;
         const tr = getActiveJewelryItemTransform(item.id);
+        const wornSrc = await getJewelryWornImageAsync(item, tr.occMode, tr.occOffset);
+        const jIm = await loadIm(wornSrc);
+        if (!jIm) continue;
         const targetW = (tr.size / 100) * W;
         const targetH = targetW * (jIm.height / (jIm.width || 1));
         const cx = (tr.x / 100) * W;
