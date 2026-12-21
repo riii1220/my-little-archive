@@ -51,6 +51,9 @@
             sageText: '#5B7F67',
             lavender: '#F2ECF7',
             lavenderText: '#7D658F',
+            cream: '#FCF5E8',
+            creamText: '#9A683B',
+            creamBorder: '#EFE0C9',
           },
           fontFamily: {
             sans: ['"M PLUS Rounded 1c"', 'sans-serif'],
@@ -162,6 +165,7 @@
         <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-roseSoft text-roseBrown">着用カレンダー</span>
         <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-blush text-blushText">欲しいもの</span>
         <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-lavender text-lavenderText">持ち物</span>
+        <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-cream text-creamText">おやつ記録</span>
         <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-mist text-mistText">旅行・地図</span>
         <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-sage text-sageText">読みたい本</span>
       </div>
@@ -370,7 +374,7 @@
               </div>
               <button id="btn-hanger-realize" type="button" class="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-[#593C45] to-[#7A4B57] text-white text-xs font-bold shadow-sm hover:opacity-95 active:scale-[0.99] transition flex items-center justify-center gap-1.5">
                 <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                <span>試着室のアイテムを商品実写化（AIブティックスナップ）</span>
+                <span>試着室のアイテムを商品実写化（Gemini無料連携・スナップ）</span>
               </button>
             </div>
           </div>
@@ -636,6 +640,25 @@
           </div>
         </div>
         <button id="btn-banner-open-map" type="button" class="px-3 py-1.5 rounded-xl bg-white text-mistText text-[11px] font-semibold shadow-sm shrink-0 hover:bg-ivory transition">地図を開く</button>
+      </div>
+
+      <!-- Sweets Log Summary & Scene Filter Banner -->
+      <div id="sweets-filter-banner" class="hidden mb-3 p-3.5 rounded-2xl bg-cream/85 border border-creamBorder space-y-2.5 animate-fade-in">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-xl bg-white flex items-center justify-center text-creamText shrink-0 shadow-sm">
+              <i data-lucide="cake-slice" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-creamText">食べたおやつログ</p>
+              <p id="sweets-summary-text" class="text-[11px] text-espresso/80 truncate">記録：0件</p>
+            </div>
+          </div>
+          <button id="btn-sweets-quick-add" type="button" class="px-3 py-1.5 rounded-xl bg-white text-creamText border border-creamBorder text-[11px] font-bold shadow-sm shrink-0 hover:bg-ivory active:scale-95 transition">
+            ＋ おやつ記録
+          </button>
+        </div>
+        <div id="sweets-scene-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5"></div>
       </div>
 
       <!-- Sample Data Banner -->
@@ -955,7 +978,7 @@
         <!-- Category Selector -->
         <div>
           <label class="block text-xs font-semibold text-taupe mb-2">カテゴリ</label>
-          <div id="form-category-grid" class="grid grid-cols-5 gap-1.5"></div>
+          <div id="form-category-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5"></div>
         </div>
 
         <!-- Title + Book Cover Search -->
@@ -1128,6 +1151,70 @@
           </div>
         </div>
 
+        <!-- 6. Sweets (食べたおやつ記録) Fields -->
+        <div id="fields-sweets" class="hidden space-y-3 p-3.5 rounded-2xl bg-cream/65 border border-creamBorder">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="field-sweets-shop" class="block text-[11px] font-semibold text-creamText mb-1">お店・ブランド名</label>
+              <input id="field-sweets-shop" type="text" autocomplete="off" placeholder="例：HARBS、ピエール・エルメ" class="w-full px-3 py-2 rounded-xl bg-white border border-roseBorder text-xs text-espresso focus:outline-none focus:border-creamText" />
+            </div>
+            <div>
+              <label for="field-sweets-scene" class="block text-[11px] font-semibold text-creamText mb-1">シーン・種類</label>
+              <select id="field-sweets-scene" class="w-full px-2.5 py-2 rounded-xl bg-white border border-roseBorder text-xs text-espresso focus:outline-none focus:border-creamText">
+                <option value="カフェ・イートイン">カフェ・イートイン</option>
+                <option value="テイクアウト・おうち">テイクアウト・おうち</option>
+                <option value="アフタヌーンティー">アフタヌーンティー</option>
+                <option value="市販・コンビニ">市販・コンビニ</option>
+                <option value="いただきもの">いただきもの</option>
+                <option value="手作り">手作り</option>
+              </select>
+            </div>
+          </div>
+          <div id="sweets-shop-suggestions" class="hidden flex flex-wrap gap-1.5 max-h-20 overflow-y-auto no-scrollbar"></div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="field-sweets-place" class="block text-[11px] font-semibold text-creamText mb-1">エリア・店舗</label>
+              <input id="field-sweets-place" type="text" placeholder="例：表参道、横浜、銀座三越" class="w-full px-3 py-2 rounded-xl bg-white border border-roseBorder text-xs text-espresso focus:outline-none focus:border-creamText" />
+            </div>
+            <div>
+              <label for="field-sweets-price" class="block text-[11px] font-semibold text-creamText mb-1">価格（円・任意）</label>
+              <input id="field-sweets-price" type="number" inputmode="numeric" placeholder="例：980" class="w-full px-3 py-2 rounded-xl bg-white border border-roseBorder text-xs text-espresso focus:outline-none focus:border-creamText" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="field-sweets-pairing" class="block text-[11px] font-semibold text-creamText mb-1">合わせた飲み物</label>
+              <input id="field-sweets-pairing" type="text" placeholder="例：アールグレイ、カフェラテ" class="w-full px-3 py-2 rounded-xl bg-white border border-roseBorder text-xs text-espresso focus:outline-none focus:border-creamText" />
+            </div>
+            <div>
+              <label for="field-sweets-repeat" class="block text-[11px] font-semibold text-creamText mb-1">リピートメモ</label>
+              <select id="field-sweets-repeat" class="w-full px-2.5 py-2 rounded-xl bg-white border border-roseBorder text-xs text-espresso focus:outline-none focus:border-creamText">
+                <option value="また食べたい">また食べたい</option>
+                <option value="定番お気に入り">定番お気に入り</option>
+                <option value="誰かに贈りたい">誰かに贈りたい</option>
+                <option value="一度で満足">一度で満足</option>
+                <option value="記録のみ">記録のみ</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-roseBorder">
+            <span class="text-[11px] font-semibold text-creamText">満足度（タップで選択）</span>
+            <input type="hidden" id="field-sweets-rating" value="5" />
+            <div class="flex items-center gap-1">
+              <div id="sweets-rating-stars" class="flex items-center gap-0.5"></div>
+              <button id="btn-sweets-rating-clear" type="button" class="ml-1.5 px-2 py-0.5 rounded-md bg-sand text-[10px] text-taupe hover:text-espresso transition">未設定</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="field-sweets-url" class="block text-[11px] font-semibold text-creamText mb-1">お店・商品の参考URL（食べログ・公式など）</label>
+            <input id="field-sweets-url" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-white border border-roseBorder text-xs text-espresso focus:outline-none focus:border-creamText" />
+          </div>
+        </div>
+
         <!-- Photo / Image Section (Supports Auto-Cutout & Manual Brush Adjuster for Owned Jewelry!) -->
         <div class="space-y-2">
           <div class="flex items-center justify-between gap-2">
@@ -1164,7 +1251,7 @@
 
         <!-- Tags (Shared between Wishlist & Owned only) -->
         <div id="wrap-field-tags">
-          <label for="field-tags" class="block text-xs font-semibold text-taupe mb-1.5">#タグ（欲しいもの・持ってるもの共通／スペース区切り）</label>
+          <label id="label-field-tags" for="field-tags" class="block text-xs font-semibold text-taupe mb-1.5">#タグ（欲しいもの・持ってるもの共通／スペース区切り）</label>
           <input id="field-tags" type="text" placeholder="例：ジュエリー 北欧 食器 バッグ" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-roseBorder text-xs text-espresso placeholder:text-muted focus:outline-none focus:border-taupe" />
           <div id="form-tag-suggestions" class="hidden mt-2 flex flex-wrap gap-1.5"></div>
         </div>
@@ -1460,7 +1547,7 @@
           </div>
           <div class="min-w-0">
             <h3 id="ai-realize-title" class="font-display text-sm font-bold text-cocoa truncate">試着室の商品実写化スナップ</h3>
-            <p id="ai-realize-sub" class="text-[10px] text-taupe truncate">選択中のアイテムと配置をもとにリアルな写真を生成します</p>
+            <p id="ai-realize-sub" class="text-[10px] text-taupe truncate">Geminiアプリ無料連携または照明スナップで実写化できます</p>
           </div>
         </div>
         <button id="btn-close-ai-realize" type="button" class="w-8 h-8 rounded-full bg-sand flex items-center justify-center text-taupe hover:text-cocoa transition shrink-0">
@@ -1469,44 +1556,73 @@
       </div>
 
       <div class="overflow-y-auto px-5 py-4 space-y-3.5 safe-modal-pb">
-        <!-- Inline API Key Setup (shown automatically if key is missing) -->
+        <!-- Realization Mode Tabs (for Hanger Stage) -->
+        <div id="ai-realize-mode-bar" class="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-sand border border-roseBorder">
+          <button type="button" data-rmode="gemini" class="ai-rmode-btn py-2 px-1.5 rounded-xl text-[10px] font-bold bg-cocoa text-white shadow-sm transition whitespace-nowrap">
+            📲 Gemini連携(無料)
+          </button>
+          <button type="button" data-rmode="studio" class="ai-rmode-btn py-2 px-1.5 rounded-xl text-[10px] font-medium text-taupe hover:text-cocoa transition whitespace-nowrap">
+            📸 照明スナップ
+          </button>
+          <button type="button" data-rmode="boutique" class="ai-rmode-btn py-2 px-1.5 rounded-xl text-[10px] font-medium text-taupe hover:text-cocoa transition whitespace-nowrap">
+            🔑 API直接生成
+          </button>
+        </div>
+
+        <!-- Inline API Key Setup (shown only in API direct mode when key is missing) -->
         <div id="ai-realize-key-box" class="hidden p-3.5 rounded-2xl bg-roseSoft/80 border border-roseBorder space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-roseBrown">初回のみ：Gemini APIキーを設定してください</span>
-            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-cocoa underline">Google AI Studioで取得</a>
+            <span class="text-xs font-bold text-roseBrown">API直接生成：Gemini APIキー（Tier 1）</span>
+            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-cocoa underline">Google AI Studio</a>
           </div>
-          <p class="text-[11px] text-taupe leading-relaxed">入力したキーはこのスマホのブラウザ内にのみ保存され、次回からワンタップで実写化できます。</p>
+          <p class="text-[11px] text-taupe leading-relaxed">※無料枠のまま課金登録なしで実写化する場合は「📲 Gemini連携(無料)」タブをご利用ください。</p>
           <div class="flex gap-1.5">
             <input id="input-inline-gemini-key" type="password" autocomplete="off" placeholder="AIzaSy..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-roseBorder text-xs text-espresso focus:outline-none focus:border-roseBrown" />
-            <button id="btn-inline-save-and-run" type="button" class="px-3.5 py-2 rounded-xl bg-cocoa text-white text-xs font-bold shrink-0 hover:bg-cocoaSoft transition">保存して実写化</button>
+            <button id="btn-inline-save-and-run" type="button" class="px-3.5 py-2 rounded-xl bg-cocoa text-white text-xs font-bold shrink-0 hover:bg-cocoaSoft transition">保存して実行</button>
           </div>
         </div>
 
-        <!-- Realization Mode Tabs (for Hanger Stage) -->
-        <div id="ai-realize-mode-bar" class="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-sand border border-roseBorder">
-          <button type="button" data-rmode="boutique" class="ai-rmode-btn py-2 px-1.5 rounded-xl text-[10px] font-bold bg-cocoa text-white shadow-sm transition whitespace-nowrap">
-            ✨ AI試着室実写
+        <!-- 1-Tap Gemini App Share & Auto-Prompt Copy Panel (Option 1: Completely Free & High Fidelity!) -->
+        <div id="ai-gemini-share-panel" class="p-3.5 rounded-2xl bg-white border-2 border-roseBrown/30 shadow-card space-y-2.5">
+          <button id="btn-ai-share-to-gemini" type="button" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-[#3E292F] to-[#7A4B57] text-white text-xs font-bold shadow-card hover:opacity-95 active:scale-[0.98] transition flex items-center justify-center gap-2">
+            <i data-lucide="share-2" class="w-4 h-4"></i>
+            <span>📲 Geminiに画像を送って実写化（プロンプト自動コピー）</span>
           </button>
-          <button type="button" data-rmode="items" class="ai-rmode-btn py-2 px-1.5 rounded-xl text-[10px] font-medium text-taupe hover:text-cocoa transition whitespace-nowrap">
-            👗 服を個別AI化
-          </button>
-          <button type="button" data-rmode="studio" class="ai-rmode-btn py-2 px-1.5 rounded-xl text-[10px] font-medium text-taupe hover:text-cocoa transition whitespace-nowrap">
-            📸 照明スナップ(無料)
-          </button>
+          <p class="text-[10px] text-taupe leading-relaxed">
+            ①上のボタンを押して共有先から<strong class="text-cocoa">「Gemini」</strong>を選択 → ②チャット欄に<strong class="text-cocoa">ペーストして送信</strong>すると約15〜30秒で実写化されます✨
+          </p>
+          <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+            <button id="btn-ai-copy-prompt" type="button" class="py-2 px-2.5 rounded-xl bg-sand text-cocoa text-[11px] font-bold hover:bg-roseSoft active:scale-95 transition flex items-center justify-center gap-1">
+              <i data-lucide="copy" class="w-3.5 h-3.5 text-roseBrown"></i>
+              <span>プロンプト再コピー</span>
+            </button>
+            <label class="py-2 px-2.5 rounded-xl bg-roseSoft text-roseBrown border border-roseBorder text-[11px] font-bold hover:bg-blush active:scale-95 transition flex items-center justify-center gap-1 cursor-pointer">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span id="label-ai-import-result">完成した写真を取込</span>
+              <input id="input-ai-import-result" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+          <details class="pt-1 border-t border-roseSoft">
+            <summary class="text-[10px] font-bold text-taupe cursor-pointer hover:text-cocoa select-none">自動作成された実写化プロンプトを確認・編集する</summary>
+            <textarea id="ai-gemini-prompt-text" rows="4" class="mt-1.5 w-full px-2.5 py-2 rounded-xl bg-ivory border border-roseBorder text-[11px] text-espresso leading-relaxed focus:outline-none focus:border-roseBrown"></textarea>
+          </details>
         </div>
 
         <!-- Preview / Loading Stage -->
         <div id="ai-realize-stage" class="relative w-full aspect-[4/5] rounded-2xl bg-[#EFE6E9] border border-roseBorder overflow-hidden flex items-center justify-center">
           <div id="ai-realize-loading" class="hidden flex flex-col items-center justify-center p-6 text-center space-y-2.5">
             <div class="w-10 h-10 rounded-full border-3 border-roseBorder border-t-roseBrown animate-spin" style="border-width:3px;"></div>
-            <p id="ai-realize-loading-text" class="text-xs font-bold text-cocoa">AIが商品をリアルな質感で実写撮影しています...</p>
-            <p class="text-[11px] text-taupe">利用可能な最新画像モデルを自動検出して生成中...</p>
+            <p id="ai-realize-loading-text" class="text-xs font-bold text-cocoa">試着室スナップを準備しています...</p>
+            <p class="text-[11px] text-taupe">文字・ボタンなしの合成写真を作成中</p>
           </div>
           <img id="ai-realize-result-img" src="" alt="AI実写化プレビュー" class="hidden w-full h-full object-contain bg-[#F8F3F5]" />
-          <div id="ai-realize-placeholder" class="p-6 text-center space-y-3">
+          <div id="ai-realize-placeholder" class="hidden p-6 text-center space-y-2.5">
             <p id="ai-realize-Summary" class="text-xs text-espresso leading-relaxed whitespace-pre-line text-left"></p>
-            <button id="btn-ai-fallback-studio" type="button" class="hidden w-full py-2.5 px-4 rounded-full bg-cocoa text-white text-xs font-bold shadow-card hover:bg-cocoaSoft active:scale-95 transition">
-              📸 APIキー不要で「照明＆陰影ブティックスナップ」を作成
+            <button id="btn-ai-fallback-gemini" type="button" class="hidden w-full py-2.5 px-4 rounded-full bg-gradient-to-r from-[#3E292F] to-[#7A4B57] text-white text-xs font-bold shadow-card hover:opacity-95 active:scale-95 transition">
+              📲 Geminiアプリに送って無料で実写化する
+            </button>
+            <button id="btn-ai-fallback-studio" type="button" class="hidden w-full py-2.5 px-4 rounded-full bg-white border border-roseBorder text-cocoa text-xs font-bold shadow-sm hover:bg-sand active:scale-95 transition">
+              📸 アプリ内で「照明＆陰影スナップ」を作成
             </button>
           </div>
         </div>
@@ -1516,15 +1632,18 @@
           <div class="grid grid-cols-2 gap-2">
             <button id="btn-ai-realize-regenerate" type="button" class="py-2.5 px-3 rounded-2xl bg-white border border-roseBorder text-xs font-bold text-cocoa hover:bg-sand transition flex items-center justify-center gap-1.5">
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-              <span>もう一度生成</span>
+              <span id="label-ai-regenerate">プレビュー更新</span>
             </button>
             <button id="btn-ai-realize-download" type="button" class="py-2.5 px-3 rounded-2xl bg-roseSoft text-roseBrown border border-roseBorder text-xs font-bold hover:bg-blush transition flex items-center justify-center gap-1.5">
               <i data-lucide="download" class="w-3.5 h-3.5"></i>
-              <span>写真を保存</span>
+              <span>この画像を保存</span>
             </button>
           </div>
+          <button id="btn-ai-single-direct-api" type="button" class="hidden w-full py-2.5 px-4 rounded-2xl bg-sand text-taupe hover:text-cocoa text-[11px] font-bold transition">
+            🔑 APIキー（有料Tier 1）でアプリ内直接生成を試す
+          </button>
           <button id="btn-ai-realize-apply-bg" type="button" class="hidden w-full py-3 px-4 rounded-full bg-cocoa text-white text-xs font-bold shadow-card hover:bg-cocoaSoft transition">
-            この実写スナップを試着室ステージ背景に反映する
+            このまま商品画像にセットして閉じる
           </button>
         </div>
       </div>
@@ -1580,14 +1699,18 @@
     const GEMINI_KEY_STORAGE_KEY = "my_archive_gemini_api_key_v1";
     const BRAND_HISTORY_STORAGE_KEY = "my_archive_brand_history_v1";
 
-    // Archive Note Categories (English-only display)
+    // Archive Note Categories (English-only display, 6 categories including SWEETS)
     const CATEGORIES = {
       wishlist: { label: 'WISHLIST', short: 'WISHLIST', en: 'WISHLIST', script: 'wishlist', heading: 'wishlist', icon: 'heart', bg: 'bg-blush', text: 'text-blushText', ring: 'ring-blushText/30' },
       owned:    { label: 'JEWELRY', short: 'JEWELRY', en: 'JEWELRY', script: 'jewelry', heading: 'jewelry', icon: 'gem', bg: 'bg-lavender', text: 'text-lavenderText', ring: 'ring-lavenderText/30' },
+      sweets:   { label: 'SWEETS', short: 'SWEETS', en: 'SWEETS', script: 'sweets', heading: 'sweets', icon: 'cake-slice', bg: 'bg-cream', text: 'text-creamText', ring: 'ring-creamText/30' },
       gift:     { label: 'GIFTS', short: 'GIFTS', en: 'GIFTS', script: 'gifts', heading: 'gifts', icon: 'gift', bg: 'bg-peach', text: 'text-peachText', ring: 'ring-peachText/30' },
       travel:   { label: 'TRAVEL', short: 'TRAVEL', en: 'TRAVEL', script: 'travel', heading: 'travel', icon: 'plane', bg: 'bg-mist', text: 'text-mistText', ring: 'ring-mistText/30' },
       book:     { label: 'BOOKS', short: 'BOOKS', en: 'BOOKS', script: 'books', heading: 'books', icon: 'book-open', bg: 'bg-sage', text: 'text-sageText', ring: 'ring-sageText/30' }
     };
+
+    const SWEETS_SCENES = ['カフェ・イートイン', 'テイクアウト・おうち', 'アフタヌーンティー', '市販・コンビニ', 'いただきもの', '手作り'];
+    const DEFAULT_SWEETS_TAGS = ['ケーキ', '焼き菓子', 'カフェ', 'アフタヌーンティー', 'チョコ', '和菓子', 'パフェ', 'アイス', '手土産'];
 
     // Closet Categories & Seasons (Includes Jewelry shared with Archive 'owned')
     const CLOSET_CATS = {
@@ -2051,6 +2174,34 @@
         </svg>`)
     };
 
+    const SAMPLE_SWEETS_IMAGE = svgToDataUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+        <defs>
+          <linearGradient id="bgSw" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FCF7F0"/>
+            <stop offset="100%" stop-color="#F5E8DC"/>
+          </linearGradient>
+        </defs>
+        <rect width="240" height="240" fill="url(#bgSw)"/>
+        <!-- Nordic scalloped plate -->
+        <ellipse cx="120" cy="172" rx="88" ry="28" fill="#FFFFFF" stroke="#E5D5C6" stroke-width="2"/>
+        <ellipse cx="120" cy="170" rx="68" ry="19" fill="#FAF6F2" stroke="#EFE4DA" stroke-width="1.2"/>
+        <!-- Sponge & Whipped Cream Layers -->
+        <path d="M68 134 L168 118 L168 166 L68 168 Z" fill="#F6DFB7" stroke="#E2C391" stroke-width="1.2"/>
+        <rect x="68" y="143" width="100" height="10" fill="#FFFDFB"/>
+        <!-- Strawberry fillings -->
+        <circle cx="84" cy="148" r="4.2" fill="#D95B66"/><circle cx="106" cy="148" r="4.2" fill="#D95B66"/>
+        <circle cx="128" cy="148" r="4.2" fill="#D95B66"/><circle cx="150" cy="148" r="4.2" fill="#D95B66"/>
+        <!-- Top sloped cream icing -->
+        <path d="M68 134 L126 94 L168 118 Z" fill="#FFFFFF" stroke="#EFE5DC" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M68 134 L168 118 L168 130 L68 139 Z" fill="#FFFFFF"/>
+        <!-- Cream rosette & whole strawberry on top -->
+        <ellipse cx="124" cy="105" rx="14" ry="7" fill="#FFFDFB" stroke="#EAE0D6" stroke-width="1"/>
+        <path d="M115 102 C113 86 135 86 133 102 C132 108 116 108 115 102 Z" fill="#D64958"/>
+        <path d="M119 89 L124 93 L129 89" fill="none" stroke="#6E9469" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="121" cy="97" r="0.9" fill="#FCE8EA"/><circle cx="127" cy="96" r="0.9" fill="#FCE8EA"/><circle cx="124" cy="101" r="0.9" fill="#FCE8EA"/>
+      </svg>`);
+
     // ==================== GLOBAL APP STATE ====================
     let state = {
       mode: null,            // 'cloud' | 'local'
@@ -2074,7 +2225,7 @@
       archiveRawImageSource: '',
       clDetailId: null,
       clBrandManageMode: false,
-      localBrandHistory: { closet: [], owned: [], hiddenCloset: [], hiddenOwned: [] },
+      localBrandHistory: { closet: [], owned: [], sweets: [], hiddenCloset: [], hiddenOwned: [], hiddenSweets: [] },
 
       // Hanger State
       activeSlot: 1,         // 1 | 2 | 3
@@ -2101,6 +2252,7 @@
 
       // Archive Note Filters
       categoryFilter: 'wishlist',
+      sweetsSceneFilter: 'all',
       tagFilter: '',
       searchQuery: '',
       favOnly: false,
@@ -2185,15 +2337,26 @@
     }
 
     function isTagCategory(cat) {
-      return cat === 'wishlist' || cat === 'owned';
+      return cat === 'wishlist' || cat === 'owned' || cat === 'sweets';
     }
 
-    function getSharedTags() {
+    function getSharedTags(targetCat = null) {
+      const cat = targetCat || state.categoryFilter;
       const tagMap = new Map();
-      state.records
-        .filter(r => isTagCategory(r.category))
-        .forEach(r => (r.tags || []).forEach(t => tagMap.set(t, (tagMap.get(t) || 0) + 1)));
+      if (cat === 'sweets') {
+        state.records
+          .filter(r => r.category === 'sweets')
+          .forEach(r => (r.tags || []).forEach(t => tagMap.set(t, (tagMap.get(t) || 0) + 1)));
+      } else {
+        state.records
+          .filter(r => r.category === 'wishlist' || r.category === 'owned')
+          .forEach(r => (r.tags || []).forEach(t => tagMap.set(t, (tagMap.get(t) || 0) + 1)));
+      }
       return [...tagMap.entries()].sort((a, b) => b[1] - a[1]).map(([t]) => t);
+    }
+
+    function getSweetsItems() {
+      return state.records.filter(r => r.category === 'sweets');
     }
 
     // Record Partition Helpers
@@ -3291,8 +3454,10 @@
           state.localBrandHistory = {
             closet: Array.isArray(parsedBh.closet) ? parsedBh.closet : [],
             owned: Array.isArray(parsedBh.owned) ? parsedBh.owned : [],
+            sweets: Array.isArray(parsedBh.sweets) ? parsedBh.sweets : [],
             hiddenCloset: Array.isArray(parsedBh.hiddenCloset) ? parsedBh.hiddenCloset : [],
-            hiddenOwned: Array.isArray(parsedBh.hiddenOwned) ? parsedBh.hiddenOwned : []
+            hiddenOwned: Array.isArray(parsedBh.hiddenOwned) ? parsedBh.hiddenOwned : [],
+            hiddenSweets: Array.isArray(parsedBh.hiddenSweets) ? parsedBh.hiddenSweets : []
           };
         }
       } catch { state.customRoomBg = ''; }
@@ -3442,24 +3607,28 @@
           });
         });
       } else {
-        navEl.className = 'max-w-2xl mx-auto grid grid-cols-5 px-1.5 pt-2 pb-2.5';
+        navEl.className = 'max-w-2xl mx-auto grid grid-cols-6 px-1 pt-2 pb-2.5';
         const tabs = Object.entries(CATEGORIES).map(([k, v]) => ({ key: k, ...v }));
         navEl.innerHTML = tabs.map(t => {
           const active = state.categoryFilter === t.key && !state.dueOnly;
           return `<button type="button" data-cat="${t.key}" class="cat-tab relative flex flex-col items-center justify-center py-1.5 rounded-2xl transition ${
             active ? 'text-roseDeep' : 'text-muted hover:text-taupe'
           }">
-            ${active ? '<span class="absolute -top-2 w-6 h-[2.5px] rounded-full bg-roseMain"></span>' : ''}
-            <i data-lucide="${t.icon}" class="w-[19px] h-[19px] ${active ? 'stroke-[2.1]' : 'stroke-[1.6]'}"></i>
-            <span class="font-serif-en text-[10px] tracking-[0.09em] uppercase mt-1 leading-none ${active ? 'font-bold' : 'font-medium'}">${t.en}</span>
+            ${active ? '<span class="absolute -top-2 w-5 h-[2.5px] rounded-full bg-roseMain"></span>' : ''}
+            <i data-lucide="${t.icon}" class="w-[18px] h-[18px] ${active ? 'stroke-[2.1]' : 'stroke-[1.6]'}"></i>
+            <span class="font-serif-en text-[9px] sm:text-[10px] tracking-[0.04em] uppercase mt-1 leading-none ${active ? 'font-bold' : 'font-medium'}">${t.en}</span>
           </button>`;
         }).join('');
 
         navEl.querySelectorAll('.cat-tab').forEach(btn => {
           btn.addEventListener('click', () => {
-            state.categoryFilter = btn.dataset.cat;
+            const prevCat = state.categoryFilter;
+            const nextCat = btn.dataset.cat;
+            state.categoryFilter = nextCat;
             state.dueOnly = false;
-            if (!isTagCategory(state.categoryFilter)) state.tagFilter = '';
+            if (!isTagCategory(nextCat) || (prevCat === 'sweets') !== (nextCat === 'sweets')) {
+              state.tagFilter = '';
+            }
             updateSortOptions();
             renderWorldAndNav();
             renderAll();
@@ -3655,9 +3824,17 @@
         category: 'brand_history',
         closet: [],
         owned: [],
+        sweets: [],
         hiddenCloset: [],
-        hiddenOwned: []
+        hiddenOwned: [],
+        hiddenSweets: []
       };
+    }
+
+    function getBrandDomainKeys(domain) {
+      if (domain === 'owned') return { listKey: 'owned', hideKey: 'hiddenOwned' };
+      if (domain === 'sweets') return { listKey: 'sweets', hideKey: 'hiddenSweets' };
+      return { listKey: 'closet', hideKey: 'hiddenCloset' };
     }
 
     function persistLocalBrandHistory() {
@@ -3671,8 +3848,7 @@
       if (!b) return;
       const low = b.toLowerCase();
 
-      const listKey = domain === 'owned' ? 'owned' : 'closet';
-      const hideKey = domain === 'owned' ? 'hiddenOwned' : 'hiddenCloset';
+      const { listKey, hideKey } = getBrandDomainKeys(domain);
 
       // Update localStorage cache immediately
       state.localBrandHistory[listKey] = [
@@ -3700,8 +3876,7 @@
       const b = (rawBrand || '').trim();
       if (!b) return;
       const low = b.toLowerCase();
-      const listKey = domain === 'owned' ? 'owned' : 'closet';
-      const hideKey = domain === 'owned' ? 'hiddenOwned' : 'hiddenCloset';
+      const { listKey, hideKey } = getBrandDomainKeys(domain);
 
       state.localBrandHistory[listKey] = (state.localBrandHistory[listKey] || []).filter(x => String(x).toLowerCase() !== low);
       if (!(state.localBrandHistory[hideKey] || []).some(x => String(x).toLowerCase() === low)) {
@@ -3725,8 +3900,7 @@
 
     function collectSavedBrands(domain = 'closet') {
       const meta = getBrandHistoryDoc();
-      const listKey = domain === 'owned' ? 'owned' : 'closet';
-      const hideKey = domain === 'owned' ? 'hiddenOwned' : 'hiddenCloset';
+      const { listKey, hideKey } = getBrandDomainKeys(domain);
 
       const hiddenSet = new Set(
         [...(state.localBrandHistory[hideKey] || []), ...(meta[hideKey] || [])]
@@ -3760,7 +3934,7 @@
       histArr.forEach((b, idx) => upsert(b, 1, Date.now() - idx * 10, false));
 
       // 2. Existing records in Closet (or Owned/Jewelry)
-      const items = domain === 'owned' ? getJewelryItems() : getClosetItems();
+      const items = domain === 'owned' ? getJewelryItems() : (domain === 'sweets' ? getSweetsItems() : getClosetItems());
       items.forEach(item => {
         if (item.brand) {
           upsert(item.brand, item.isSample ? 1 : 2, item.updatedAt || 0, !!item.isSample);
@@ -3885,6 +4059,64 @@
           const picked = btn.dataset.obrand;
           inputEl.value = (inputEl.value.trim().toLowerCase() === picked.toLowerCase()) ? '' : picked;
           renderOwnedBrandSuggestions();
+        });
+      });
+    }
+
+    function renderSweetsShopSuggestions() {
+      const box = $('sweets-shop-suggestions');
+      const inputEl = $('field-sweets-shop');
+      if (!box || !inputEl) return;
+
+      const curVal = inputEl.value.trim();
+      const curLow = curVal.toLowerCase();
+      const allShops = collectSavedBrands('sweets');
+      if (allShops.length === 0) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      const exactExists = allShops.some(b => b.toLowerCase() === curLow);
+      let displayShops = allShops;
+      if (curVal && !exactExists) {
+        const matched = allShops.filter(b => b.toLowerCase().includes(curLow));
+        const others = allShops.filter(b => !b.toLowerCase().includes(curLow));
+        displayShops = [...matched, ...others];
+      }
+
+      box.innerHTML = displayShops.map(b => {
+        const isSelected = b.toLowerCase() === curLow;
+        return `<button type="button" data-sshop="${escapeHtml(b)}" class="sweets-shop-chip px-2.5 py-1 rounded-full text-[11px] transition active:scale-95 ${
+          isSelected
+            ? 'bg-creamText text-white font-bold shadow-sm'
+            : 'bg-white border border-roseBorder text-taupe font-medium hover:bg-cream hover:text-creamText'
+        }">${escapeHtml(b)}</button>`;
+      }).join('');
+      box.classList.remove('hidden');
+
+      box.querySelectorAll('.sweets-shop-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const picked = btn.dataset.sshop;
+          inputEl.value = (inputEl.value.trim().toLowerCase() === picked.toLowerCase()) ? '' : picked;
+          renderSweetsShopSuggestions();
+        });
+      });
+    }
+
+    function renderSweetsRatingStars(val) {
+      const num = Math.max(0, Math.min(5, Number(val) || 0));
+      $('field-sweets-rating').value = num ? String(num) : '0';
+      $('sweets-rating-stars').innerHTML = [1, 2, 3, 4, 5].map(n => {
+        const lit = n <= num;
+        return `<button type="button" data-sstar="${n}" aria-label="星${n}" class="sweets-star-btn p-0.5 text-base leading-none transition active:scale-90 ${
+          lit ? 'text-amber-400' : 'text-stone-300 hover:text-amber-200'
+        }">★</button>`;
+      }).join('');
+      $('sweets-rating-stars').querySelectorAll('.sweets-star-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const clicked = Number(btn.dataset.sstar);
+          const cur = Number($('field-sweets-rating').value) || 0;
+          renderSweetsRatingStars(cur === clicked ? 0 : clicked);
         });
       });
     }
@@ -4489,11 +4721,13 @@
       showToast(`${formatDotDate(dateVal)} のカレンダーにコーデを記録しました！`);
     });
 
-    // ==================== AI PRODUCT REALIZATION (ListModels自動検出 & スタジオ照明スナップ) ====================
+    // ==================== AI PRODUCT REALIZATION (1タップGemini無料連携 & スタジオ照明スナップ & API直接生成) ====================
     const aiRealizeState = {
       context: 'hanger',   // 'hanger' | 'single_editor'
-      mode: 'boutique',    // 'boutique' | 'items' | 'studio'
+      mode: 'gemini',      // 'gemini' | 'studio' | 'boutique'
       running: false,
+      preparedShareFile: null,
+      preparedPrompt: '',
       cachedModelsKey: '',
       cachedGenModels: null,
       cachedImagenModels: null
@@ -4504,8 +4738,80 @@
       return (state.geminiApiKey || envKey || '').trim();
     }
 
+    function copyTextImmediate(text) {
+      if (!text) return false;
+      let copiedSync = false;
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        copiedSync = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch {}
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+          return true;
+        }
+      } catch {}
+      return copiedSync;
+    }
+
+    function dataUrlToFile(dataUrl, fileName) {
+      try {
+        const [meta, b64] = dataUrl.split(',');
+        const mime = (meta.match(/data:([^;]+)/) || [])[1] || 'image/jpeg';
+        const bin = atob(b64);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        return new File([arr], fileName, { type: mime });
+      } catch {
+        return null;
+      }
+    }
+
+    function buildGeminiSharePromptForHanger(items) {
+      const hanging = items.filter(i => i.closetCat !== 'bag' && i.closetCat !== 'shoes');
+      const bags = items.filter(i => i.closetCat === 'bag');
+      const shoes = items.filter(i => i.closetCat === 'shoes');
+
+      const fmtJa = (it) => `${it.brand ? it.brand + 'の' : ''}${it.title || 'アイテム'}${it.color ? '（' + it.color + '）' : ''}`;
+
+      return [
+        '添付した試着室レイアウト画像の「空間の構図・壁や棚の配置・各アイテムが掛かっている位置・色・柄・シルエット」を忠実に維持したまま、イラスト感や切り抜き感をなくし、パリのブティック試着室で一眼レフ撮影したような超高精細・自然な実写写真に変換してください。',
+        hanging.length ? `・右側のくすみローズのベルベット壁フックに掛かる服：${hanging.map(fmtJa).join('、')}（自然な重力とリアルな生地の織り目・立体的なドレープ・壁への柔らかい影を再現）` : '',
+        bags.length ? `・左の照明付きオーク棚・コンソールのバッグ：${bags.map(fmtJa).join('、')}（本物のレザーやワイヤー・金具の立体的な質感）` : '',
+        shoes.length ? `・大理石フロアのシューズ：${shoes.map(fmtJa).join('、')}（床への自然な接地影とわずかな反射）` : '',
+        '※人物やマネキン、文字・ロゴ・透かしは追加しないでください。'
+      ].filter(Boolean).join('\n');
+    }
+
+    function buildGeminiSharePromptForSingleItem(itemMeta, hasRefImage) {
+      const namePart = `${itemMeta.brand ? itemMeta.brand + 'の' : ''}${itemMeta.title || 'ファッションアイテム'}${itemMeta.color ? '（カラー：' + itemMeta.color + '）' : ''}`;
+      if (hasRefImage) {
+        return [
+          `添付した画像のアイテム「${namePart}」のシルエット・丈感・色・柄・デザインディテールを忠実に維持したまま、ハイブランドの公式オンラインストアに掲載されているような超高精細な実写スタジオ商品写真に変換してください。`,
+          '・リアルな生地の質感、自然な立体シワ・ドレープ、繊細な縫製やボタン・金具の輝きを再現',
+          '・正面からの整った商品単体ショット、背景は混じりけのない真っ白（#FFFFFF）',
+          '※人物、マネキン、ハンガー、文字、透かしは入れないでください。'
+        ].join('\n');
+      }
+      return [
+        `「${namePart}」の、ハイブランド公式オンラインストアに掲載されているような超高精細な実写スタジオ商品写真を生成してください。`,
+        '・上品でフェミニンなフレンチシックスタイル、リアルな生地の質感と自然な立体ドレープ',
+        '・正面からの整った商品単体ショット、背景は混じりけのない真っ白（#FFFFFF）',
+        '※人物、マネキン、文字、透かしは入れないでください。'
+      ].join('\n');
+    }
+
     // Render current Hanger stage to offscreen Canvas (optionally with rich boutique directional lighting, contact shadows & vignette!)
-    async function renderHangerCompositeDataUrl(W = 720, H = 900, studioLighting = false) {
+    async function renderHangerCompositeDataUrl(W = 720, H = 900, studioLighting = false, asJpegQuality = null) {
       const slotDoc = getHangerSlotDoc(state.activeSlot);
       const closetMap = new Map(getClosetItems().map(i => [i.id, i]));
       const items = (slotDoc.itemIds || []).map(id => closetMap.get(id)).filter(Boolean);
@@ -4550,7 +4856,6 @@
         const drawY = entry.pos.anchor === 'bottom' ? cy - targetH : cy;
 
         if (studioLighting) {
-          // 1. Marble floor soft reflection & contact shadow ellipse for shoes / bags
           if (entry.item.closetCat === 'shoes') {
             ctx.save();
             ctx.translate(0, drawY + targetH);
@@ -4581,7 +4886,6 @@
             ctx.restore();
           }
 
-          // 2. Dual-layer boutique spotlight drop shadow (deep contact + soft wall cast shadow)
           ctx.save();
           ctx.shadowColor = 'rgba(35, 19, 25, 0.24)';
           ctx.shadowBlur = Math.round(W * 0.022);
@@ -4603,7 +4907,6 @@
       }
 
       if (studioLighting) {
-        // Warm champagne ceiling spotlight glow + gentle salon vignette so garments harmonize with room atmosphere
         ctx.save();
         ctx.globalCompositeOperation = 'soft-light';
         const spot = ctx.createRadialGradient(W * 0.62, H * 0.18, W * 0.05, W * 0.55, H * 0.48, H * 0.85);
@@ -4623,6 +4926,7 @@
         ctx.restore();
       }
 
+      if (asJpegQuality) return canvas.toDataURL('image/jpeg', asJpegQuality);
       return studioLighting
         ? canvas.toDataURL('image/png')
         : canvas.toDataURL('image/jpeg', 0.85);
@@ -4633,13 +4937,12 @@
       return url.split(',')[1];
     }
 
-    async function renderImageSrcToJpegBase64(src) {
+    async function renderImageSrcToJpegDataUrl(src, maxD = 800) {
       if (!src) return null;
       const im = await loadCorsSafeImage(src);
       if (!im) return null;
       try {
-        const maxD = 640;
-        let w = im.width || 500, h = im.height || 500;
+        let w = im.naturalWidth || im.width || 600, h = im.naturalHeight || im.height || 600;
         if (w > maxD || h > maxD) {
           if (w > h) { h = Math.round(h * (maxD / w)); w = maxD; }
           else { w = Math.round(w * (maxD / h)); h = maxD; }
@@ -4650,10 +4953,15 @@
         ctx.fillStyle = '#FFFFFF';
         ctx.fillRect(0, 0, w, h);
         ctx.drawImage(im, 0, 0, w, h);
-        return c.toDataURL('image/jpeg', 0.86).split(',')[1];
+        return c.toDataURL('image/jpeg', 0.90);
       } catch {
         return null;
       }
+    }
+
+    async function renderImageSrcToJpegBase64(src) {
+      const dataUrl = await renderImageSrcToJpegDataUrl(src, 640);
+      return dataUrl ? dataUrl.split(',')[1] : null;
     }
 
     // Dynamically query ModelService.ListModels so deprecated preview model IDs never cause 404s!
@@ -4691,7 +4999,6 @@
             }
           }
 
-          // Sort Gemini image models: prefer newer versions & flash-image first
           const scoreGen = (id) => {
             let s = 0;
             if (id.includes('3.1') || id.includes('3-')) s += 40;
@@ -4715,7 +5022,6 @@
         if (err.message === 'INVALID_KEY') throw err;
       }
 
-      // Safe up-to-date fallbacks only if ListModels returned empty
       if (genModels.length === 0) {
         genModels = ["gemini-2.5-flash-image", "gemini-3-pro-image-preview"];
       }
@@ -4757,7 +5063,6 @@
         return 'OTHER';
       };
 
-      // 1. Multimodal Gemini Image Generation models (preserves exact garment shapes & colors!)
       for (const modelName of genModels) {
         for (const modalities of [["TEXT", "IMAGE"], ["IMAGE"]]) {
           try {
@@ -4779,7 +5084,6 @@
               const msg = errJson?.error?.message || `HTTP ${res.status}`;
               const kind = classifyError(res.status, msg, modelName);
               if (kind === 'INVALID_KEY') throw new Error('INVALID_KEY');
-              // Only retry same model with ["IMAGE"] if 400 complained about modalities
               if (res.status === 400 && modalities.length === 2 && /modalit/i.test(msg)) {
                 continue;
               }
@@ -4806,7 +5110,6 @@
         }
       }
 
-      // 2. Fallback to Imagen predict models (text-to-image)
       for (const imModel of imagenModels) {
         try {
           const res = await fetch(`${baseUrl}/${imModel}:predict?key=${encodeURIComponent(key)}`, {
@@ -4840,22 +5143,19 @@
       throw new Error(primaryActionableErr || fallbackNotFoundErr || '利用可能な画像生成モデルから画像を取得できませんでした');
     }
 
-    function formatGeminiRealizeError(err, allowStudioFallback = false) {
+    function formatGeminiRealizeError(err) {
       if (err.message === 'INVALID_KEY') {
         return 'APIキーが無効のようです。入力したキーに余分な空白がないか確認してもう一度保存してください。';
       }
       if (err.code === 'QUOTA_OR_BILLING' || /limit:\s*0|billed users|RESOURCE_EXHAUSTED|quota/i.test(err.message || '')) {
-        const isZeroLimit = /limit:\s*0|billed users/i.test(err.message || '');
-        if (isZeroLimit) {
+        if (/limit:\s*0|billed users/i.test(err.message || '')) {
           return [
-            '【APIキーは有効ですが、無料枠の画像生成制限にかかりました】',
-            'Google AI Studioの現在の仕様では、請求先未連携（Free Tier）のAPIキーだと画像生成モデル（Gemini Image / Imagen）の上限が「0回（有料Tier 1限定）」に設定されているためGoogle側で拒否されました。',
-            allowStudioFallback
-              ? '\n下のボタンから、APIキー不要・無料で「照明＆立体陰影つきの高画質ブティックスナップ」をすぐに作成・保存できます！'
-              : '\n（AI画像生成を使う場合はGoogle AI StudioのBilling設定でTier 1を有効にするか、通常の写真アップロード＋自動透過をご利用ください）'
+            '【APIキーは有効ですが、無料枠の画像生成制限（0回）にかかりました】',
+            '請求先未連携（Free Tier）のAPIキーでは画像生成APIがGoogle側でロックされています。',
+            '\n下の「📲 Geminiアプリに送って無料で実写化する」ボタンを押すと、元画像とプロンプトをそのままスマホのGeminiに渡して無料で実写化できます！'
           ].join('\n');
         }
-        return `APIのレート上限（アクセス集中・回数制限）に達しました。1分ほど待ってから再試行してください。\n詳細: ${err.message}`;
+        return `APIのレート上限に達しました。少し待つか、Geminiアプリ連携をご利用ください。\n詳細: ${err.message}`;
       }
       return `実写化エラー（${err.message}）。もう一度お試しください。`;
     }
@@ -4887,27 +5187,63 @@
       }
 
       aiRealizeState.context = 'single_editor';
-      $('ai-realize-title').textContent = '商品のAI実写化（クローゼット用）';
-      $('ai-realize-sub').textContent = 'イラストやラフ写真をリアルな白背景スタジオ商品写真に変換＆自動透過します';
+      $('ai-realize-title').textContent = '商品の実写化（Gemini無料連携）';
+      $('ai-realize-sub').textContent = 'Geminiアプリに送って実写化し、完成した写真を自動背景透過で取り込めます';
       $('ai-realize-mode-bar').classList.add('hidden');
-      $('ai-realize-actions').classList.add('hidden');
-      $('ai-realize-result-img').classList.add('hidden');
+      $('ai-realize-key-box').classList.add('hidden');
+      $('ai-realize-placeholder').classList.add('hidden');
+      $('btn-ai-fallback-gemini').classList.add('hidden');
       $('btn-ai-fallback-studio').classList.add('hidden');
+      $('ai-gemini-share-panel').classList.remove('hidden');
+      $('label-ai-import-result').textContent = '実写画像を取込(透過)';
       $('ai-realize-modal').classList.remove('hidden');
       lucide.createIcons();
 
+      // Pre-prepare single item image file & tailored prompt immediately
+      $('ai-realize-loading').classList.remove('hidden');
+      $('ai-realize-result-img').classList.add('hidden');
+      $('ai-realize-actions').classList.add('hidden');
+
+      const refJpegUrl = curSrc ? await renderImageSrcToJpegDataUrl(curSrc, 840) : null;
+      aiRealizeState.preparedShareFile = refJpegUrl ? dataUrlToFile(refJpegUrl, `garment-source-${todayStr()}.jpg`) : null;
+      const promptJa = buildGeminiSharePromptForSingleItem({ title, brand, color, closetCat, subType }, !!refJpegUrl);
+      aiRealizeState.preparedPrompt = promptJa;
+      $('ai-gemini-prompt-text').value = promptJa;
+
+      $('ai-realize-loading').classList.add('hidden');
+      if (refJpegUrl || curSrc) {
+        state.lastRealizedSnapDataUrl = refJpegUrl || curSrc;
+        $('ai-realize-result-img').src = curSrc;
+        $('ai-realize-result-img').classList.remove('hidden');
+      } else {
+        $('ai-realize-placeholder').classList.remove('hidden');
+        $('ai-realize-Summary').textContent = '元画像なし（アイテム名・カラーのプロンプトのみでGeminiに商品写真を生成させられます）';
+      }
+      $('ai-realize-actions').classList.remove('hidden');
+      $('label-ai-regenerate').textContent = 'プロンプト再作成';
+      $('btn-ai-single-direct-api').classList.toggle('hidden', !getEffectiveGeminiKey());
+      $('btn-ai-realize-apply-bg').classList.add('hidden');
+    }
+
+    async function runDirectApiSingleItemInEditor() {
+      if (aiRealizeState.running) return;
+      const title = $('cl-field-title').value.trim();
+      const brand = $('cl-field-brand').value.trim();
+      const color = $('cl-field-color').value.trim();
+      const closetCat = $('cl-field-cat').value;
+      const subType = $('cl-field-subtype').value;
+      const curSrc = state.clRawImageSource || state.clCurrentImage || $('cl-field-image-url').value.trim();
+
       if (!getEffectiveGeminiKey()) {
         $('ai-realize-key-box').classList.remove('hidden');
-        $('ai-realize-loading').classList.add('hidden');
-        $('ai-realize-placeholder').classList.remove('hidden');
-        $('ai-realize-Summary').textContent = '上の欄にGemini APIキーを入力すると、商品のリアルなスタジオ写真化＆自動背景透過が実行されます。';
         return;
       }
 
       $('ai-realize-key-box').classList.add('hidden');
       $('ai-realize-placeholder').classList.add('hidden');
+      $('ai-realize-result-img').classList.add('hidden');
       $('ai-realize-loading').classList.remove('hidden');
-      $('ai-realize-loading-text').textContent = 'AIがリアルな白背景の商品写真を撮影しています...';
+      $('ai-realize-loading-text').textContent = 'APIで白背景の商品写真を直接生成しています...';
 
       try {
         aiRealizeState.running = true;
@@ -4919,7 +5255,6 @@
 
         const genDataUrl = await callGeminiImageGeneration(prompt, refB64);
         state.lastRealizedSnapDataUrl = genDataUrl;
-
         const cutOut = await processGarmentImage(genDataUrl, $('cl-auto-cutout').checked);
         setClosetImagePreview(cutOut, genDataUrl);
 
@@ -4933,10 +5268,7 @@
       } catch (err) {
         $('ai-realize-loading').classList.add('hidden');
         $('ai-realize-placeholder').classList.remove('hidden');
-        if (err.message === 'INVALID_KEY') {
-          $('ai-realize-key-box').classList.remove('hidden');
-        }
-        $('ai-realize-Summary').textContent = formatGeminiRealizeError(err, false);
+        $('ai-realize-Summary').textContent = formatGeminiRealizeError(err);
       } finally {
         aiRealizeState.running = false;
       }
@@ -4953,29 +5285,17 @@
       }
 
       aiRealizeState.context = 'hanger';
+      if (!['gemini', 'studio', 'boutique'].includes(aiRealizeState.mode)) {
+        aiRealizeState.mode = 'gemini';
+      }
       $('ai-realize-title').textContent = `コーデ案 ${state.activeSlot} の商品実写化＆スナップ`;
-      $('ai-realize-sub').textContent = `${items.length}点のアイテムでブティックスナップを生成します`;
+      $('ai-realize-sub').textContent = `${items.length}点のアイテムをGeminiアプリ連携（無料）でリアルな写真に変換できます`;
       $('ai-realize-mode-bar').classList.remove('hidden');
-      $('ai-realize-actions').classList.add('hidden');
-      $('ai-realize-result-img').classList.add('hidden');
-      $('btn-ai-fallback-studio').classList.add('hidden');
+      $('btn-ai-single-direct-api').classList.add('hidden');
+      $('label-ai-import-result').textContent = '完成した写真を取込';
       $('ai-realize-modal').classList.remove('hidden');
       updateAiRealizeModeTabsUI();
       lucide.createIcons();
-
-      if (aiRealizeState.mode === 'studio') {
-        await executeHangerRealization();
-        return;
-      }
-
-      if (!getEffectiveGeminiKey()) {
-        $('ai-realize-key-box').classList.remove('hidden');
-        $('ai-realize-loading').classList.add('hidden');
-        $('ai-realize-placeholder').classList.remove('hidden');
-        $('ai-realize-Summary').textContent = 'AI実写化を使う場合は上にGemini APIキーを設定してください。\nAPIキーなしですぐに1枚の写真として書き出したい場合は、右上の「📸 照明スナップ(無料)」または下のボタンが使えます！';
-        $('btn-ai-fallback-studio').classList.remove('hidden');
-        return;
-      }
 
       await executeHangerRealization();
     }
@@ -4998,13 +5318,37 @@
 
       $('ai-realize-key-box').classList.add('hidden');
       $('ai-realize-placeholder').classList.add('hidden');
+      $('btn-ai-fallback-gemini').classList.add('hidden');
       $('btn-ai-fallback-studio').classList.add('hidden');
       $('ai-realize-result-img').classList.add('hidden');
       $('ai-realize-actions').classList.add('hidden');
+      $('btn-ai-realize-apply-bg').classList.add('hidden');
+      $('ai-gemini-share-panel').classList.toggle('hidden', aiRealizeState.mode !== 'gemini');
       $('ai-realize-loading').classList.remove('hidden');
 
       try {
         aiRealizeState.running = true;
+
+        if (aiRealizeState.mode === 'gemini') {
+          $('ai-realize-loading-text').textContent = 'Gemini送信用の試着室画像と実写化プロンプトを準備中...';
+          // 1. Fast compact JPEG (~180KB) for instant Android Web Share to Gemini app
+          const shareJpegUrl = await renderHangerCompositeDataUrl(960, 1200, true, 0.91);
+          aiRealizeState.preparedShareFile = dataUrlToFile(shareJpegUrl, `hanger-slot${state.activeSlot}-${todayStr()}.jpg`);
+          // 2. High-res PNG for local preview & download
+          const fullPngUrl = await renderHangerCompositeDataUrl(1080, 1350, true);
+          state.lastRealizedSnapDataUrl = fullPngUrl;
+
+          const promptJa = buildGeminiSharePromptForHanger(items);
+          aiRealizeState.preparedPrompt = promptJa;
+          $('ai-gemini-prompt-text').value = promptJa;
+
+          $('ai-realize-loading').classList.add('hidden');
+          $('ai-realize-result-img').src = fullPngUrl;
+          $('ai-realize-result-img').classList.remove('hidden');
+          $('ai-realize-actions').classList.remove('hidden');
+          $('label-ai-regenerate').textContent = '元画像を再合成';
+          return;
+        }
 
         if (aiRealizeState.mode === 'studio') {
           $('ai-realize-loading-text').textContent = 'ブティック照明・立体ドロップシャドウ・床面反射を合成中...';
@@ -5015,83 +5359,168 @@
           $('ai-realize-result-img').src = studioSnapUrl;
           $('ai-realize-result-img').classList.remove('hidden');
           $('ai-realize-actions').classList.remove('hidden');
-          $('btn-ai-realize-apply-bg').classList.add('hidden');
+          $('label-ai-regenerate').textContent = '再合成する';
           showToast('高画質ブティック照明スナップを作成しました！');
           return;
         }
 
+        // Mode: 'boutique' (Direct API generation for billed Tier 1 keys)
         if (!getEffectiveGeminiKey()) {
           $('ai-realize-loading').classList.add('hidden');
           $('ai-realize-key-box').classList.remove('hidden');
           $('ai-realize-placeholder').classList.remove('hidden');
-          $('ai-realize-Summary').textContent = 'AI実写化にはGemini APIキーを入力してください（右上の「📸 照明スナップ(無料)」はキー不要で使えます）。';
-          $('btn-ai-fallback-studio').classList.remove('hidden');
+          $('ai-realize-Summary').textContent = 'API直接生成には有料Tier 1連携済みのGemini APIキーが必要です。\n無料のまま実写化する場合は「📲 Gemini連携(無料)」をお使いください！';
+          $('btn-ai-fallback-gemini').classList.remove('hidden');
           return;
         }
 
-        if (aiRealizeState.mode === 'items') {
-          let doneCount = 0;
-          for (const item of items) {
-            doneCount++;
-            $('ai-realize-loading-text').textContent = `アイテムを1点ずつ実写商品化＆自動透過中... (${doneCount} / ${items.length}：${item.title})`;
-            const refB64 = item.image ? await renderImageSrcToJpegBase64(item.image) : null;
-            const desc = describeClosetItemForPrompt(item);
-            const prompt = `Transform this fashion item into an ultra-realistic studio product photograph of: ${desc}. Preserve the exact garment/accessory silhouette, length, color, and design motifs from the reference image, rendering real fabric weave, natural 3D drape, luxury hardware, and soft studio lighting. Isolated front-facing on a pure solid white (#FFFFFF) background, no person, no mannequin, no text.`;
-            const genUrl = await callGeminiImageGeneration(prompt, refB64);
-            const cutOut = await processGarmentImage(genUrl, true);
-            await saveRecordToStore({ ...item, image: cutOut, isSample: false, updatedAt: Date.now() });
-            state.lastRealizedSnapDataUrl = cutOut;
-          }
-          $('ai-realize-loading').classList.add('hidden');
-          const compUrl = await renderHangerCompositeDataUrl(1080, 1350, true);
-          state.lastRealizedSnapDataUrl = compUrl;
-          $('ai-realize-result-img').src = compUrl;
-          $('ai-realize-result-img').classList.remove('hidden');
-          $('ai-realize-actions').classList.remove('hidden');
-          $('btn-ai-realize-apply-bg').classList.add('hidden');
-          showToast(`${items.length}点のアイテムを実写商品化してクローゼット＆試着室に反映しました！`);
-        } else {
-          $('ai-realize-loading-text').textContent = '利用可能な最新画像モデルを検出してブティック空間を実写化中...';
-          const compositeB64 = await renderHangerCompositeBase64(720, 900);
-          const hangingDescs = items.filter(i => i.closetCat !== 'bag' && i.closetCat !== 'shoes').map(describeClosetItemForPrompt);
-          const bagDescs = items.filter(i => i.closetCat === 'bag').map(describeClosetItemForPrompt);
-          const shoeDescs = items.filter(i => i.closetCat === 'shoes').map(describeClosetItemForPrompt);
+        $('ai-realize-loading-text').textContent = '利用可能な最新画像モデルを検出してブティック空間を実写化中...';
+        const compositeB64 = await renderHangerCompositeBase64(720, 900);
+        const hangingDescs = items.filter(i => i.closetCat !== 'bag' && i.closetCat !== 'shoes').map(describeClosetItemForPrompt);
+        const bagDescs = items.filter(i => i.closetCat === 'bag').map(describeClosetItemForPrompt);
+        const shoeDescs = items.filter(i => i.closetCat === 'shoes').map(describeClosetItemForPrompt);
 
-          const prompt = [
-            "Transform this fitting-room layout into a breathtakingly photorealistic editorial interior & fashion photograph inside a French-chic dusty-rose Parisian salon boutique (inspired by House of Herme / Her lip to).",
-            "Preserve the exact spatial arrangement, colors, and designs of every fashion item in the reference image, turning any flat illustrations or cutouts into 100% real three-dimensional physical garments, leather/wire bags, and shoes with natural gravity, realistic fabric drape, shadows on the fluted dusty-rose velvet wall, and warm boutique spotlighting:",
-            hangingDescs.length ? `- Hanging on champagne-gold/oak wall hooks on the right fluted velvet wall: ${hangingDescs.join('; ')}` : '',
-            bagDescs.length ? `- Displayed on the illuminated oak shelves / mirror console: ${bagDescs.join('; ')}` : '',
-            shoeDescs.length ? `- Resting naturally on the polished marble floor: ${shoeDescs.join('; ')}` : '',
-            "Shot on 35mm full-frame camera, vertical 4:5 editorial composition, no people, no text, no watermarks."
-          ].filter(Boolean).join('\n');
+        const prompt = [
+          "Transform this fitting-room layout into a breathtakingly photorealistic editorial interior & fashion photograph inside a French-chic dusty-rose Parisian salon boutique (inspired by House of Herme / Her lip to).",
+          "Preserve the exact spatial arrangement, colors, and designs of every fashion item in the reference image, turning any flat illustrations or cutouts into 100% real three-dimensional physical garments, leather/wire bags, and shoes with natural gravity, realistic fabric drape, shadows on the fluted dusty-rose velvet wall, and warm boutique spotlighting:",
+          hangingDescs.length ? `- Hanging on champagne-gold/oak wall hooks on the right fluted velvet wall: ${hangingDescs.join('; ')}` : '',
+          bagDescs.length ? `- Displayed on the illuminated oak shelves / mirror console: ${bagDescs.join('; ')}` : '',
+          shoeDescs.length ? `- Resting naturally on the polished marble floor: ${shoeDescs.join('; ')}` : '',
+          "Shot on 35mm full-frame camera, vertical 4:5 editorial composition, no people, no text, no watermarks."
+        ].filter(Boolean).join('\n');
 
-          const snapDataUrl = await callGeminiImageGeneration(prompt, compositeB64);
-          state.lastRealizedSnapDataUrl = snapDataUrl;
+        const snapDataUrl = await callGeminiImageGeneration(prompt, compositeB64);
+        state.lastRealizedSnapDataUrl = snapDataUrl;
 
-          $('ai-realize-loading').classList.add('hidden');
-          $('ai-realize-result-img').src = snapDataUrl;
-          $('ai-realize-result-img').classList.remove('hidden');
-          $('ai-realize-actions').classList.remove('hidden');
-          $('btn-ai-realize-apply-bg').classList.add('hidden');
-          showToast('ブティック試着室の実写スナップを生成しました！');
-        }
+        $('ai-realize-loading').classList.add('hidden');
+        $('ai-realize-result-img').src = snapDataUrl;
+        $('ai-realize-result-img').classList.remove('hidden');
+        $('ai-realize-actions').classList.remove('hidden');
+        $('label-ai-regenerate').textContent = 'もう一度生成';
+        showToast('ブティック試着室の実写スナップを生成しました！');
       } catch (err) {
         $('ai-realize-loading').classList.add('hidden');
         $('ai-realize-placeholder').classList.remove('hidden');
         if (err.message === 'INVALID_KEY') {
           $('ai-realize-key-box').classList.remove('hidden');
         }
-        $('ai-realize-Summary').textContent = formatGeminiRealizeError(err, true);
+        $('ai-realize-Summary').textContent = formatGeminiRealizeError(err);
+        $('btn-ai-fallback-gemini').classList.remove('hidden');
         $('btn-ai-fallback-studio').classList.remove('hidden');
       } finally {
         aiRealizeState.running = false;
       }
     }
 
+    // 1-Tap Share Image + Auto-Copied Prompt to Gemini App (Web Share API)
+    $('btn-ai-share-to-gemini').addEventListener('click', async () => {
+      const promptText = ($('ai-gemini-prompt-text').value || aiRealizeState.preparedPrompt || '').trim();
+      copyTextImmediate(promptText);
+
+      const file = aiRealizeState.preparedShareFile;
+      if (navigator.share) {
+        try {
+          if (file && navigator.canShare && navigator.canShare({ files: [file], text: promptText })) {
+            showToast('プロンプトをコピーしました！「Gemini」を選んで送信してください✨');
+            await navigator.share({
+              files: [file],
+              title: '商品のAI実写化',
+              text: promptText
+            });
+            return;
+          }
+          if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+            showToast('プロンプトをコピーしました！「Gemini」を選んでペーストしてください✨');
+            await navigator.share({
+              files: [file],
+              title: '商品のAI実写化'
+            });
+            return;
+          }
+          if (!file) {
+            showToast('プロンプトをコピーしました！「Gemini」を選んで送信してください✨');
+            await navigator.share({ text: promptText });
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      // Desktop / non-WebShare browser fallback: save source image + copy prompt + open Gemini Web
+      if (state.lastRealizedSnapDataUrl) {
+        const a = document.createElement('a');
+        a.href = state.lastRealizedSnapDataUrl;
+        a.download = `gemini-source-${todayStr()}.png`;
+        a.click();
+      }
+      window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
+      showToast('元画像を保存し、プロンプトをコピーしました！開いたGeminiに添付＆ペーストしてください');
+    });
+
+    $('btn-ai-copy-prompt').addEventListener('click', () => {
+      const promptText = ($('ai-gemini-prompt-text').value || aiRealizeState.preparedPrompt || '').trim();
+      if (!promptText) return;
+      copyTextImmediate(promptText);
+      showToast('実写化プロンプトをクリップボードにコピーしました！');
+    });
+
+    // Import back the photorealistic image generated by Gemini app!
+    $('input-ai-import-result').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        $('ai-realize-loading').classList.remove('hidden');
+        $('ai-realize-loading-text').textContent = aiRealizeState.context === 'single_editor'
+          ? '実写画像を読み込み＆白背景を自動透過しています...'
+          : '完成した実写スナップを読み込んでいます...';
+        $('ai-realize-result-img').classList.add('hidden');
+
+        if (aiRealizeState.context === 'single_editor') {
+          const rawCompressed = await compressImageFile(file, 960, 0.88);
+          const cutOut = await processGarmentImage(rawCompressed, $('cl-auto-cutout').checked);
+          setClosetImagePreview(cutOut, rawCompressed);
+          state.lastRealizedSnapDataUrl = cutOut;
+
+          $('ai-realize-loading').classList.add('hidden');
+          $('ai-realize-placeholder').classList.add('hidden');
+          $('ai-realize-result-img').src = cutOut;
+          $('ai-realize-result-img').classList.remove('hidden');
+          $('ai-realize-actions').classList.remove('hidden');
+          $('btn-ai-realize-apply-bg').textContent = 'このまま商品画像にセットして閉じる';
+          $('btn-ai-realize-apply-bg').classList.remove('hidden');
+          showToast('実写画像を背景透過して商品画像にセットしました！');
+        } else {
+          const highRes = await compressImageFile(file, 1150, 0.88);
+          state.lastRealizedSnapDataUrl = highRes;
+
+          $('ai-realize-loading').classList.add('hidden');
+          $('ai-realize-placeholder').classList.add('hidden');
+          $('ai-realize-result-img').src = highRes;
+          $('ai-realize-result-img').classList.remove('hidden');
+          $('ai-realize-actions').classList.remove('hidden');
+          $('btn-ai-realize-apply-bg').textContent = 'この実写写真を試着室のカスタム背景に設定する';
+          $('btn-ai-realize-apply-bg').classList.remove('hidden');
+          showToast('完成した実写スナップを取り込みました！');
+        }
+      } catch {
+        $('ai-realize-loading').classList.add('hidden');
+        showToast('画像の取り込みに失敗しました');
+      }
+      e.target.value = '';
+    });
+
     $('btn-hanger-realize').addEventListener('click', openHangerRealizeModal);
     $('btn-cl-ai-realize-item').addEventListener('click', runSingleItemRealizationInEditor);
+    $('btn-ai-single-direct-api').addEventListener('click', runDirectApiSingleItemInEditor);
     $('btn-close-ai-realize').addEventListener('click', () => $('ai-realize-modal').classList.add('hidden'));
+
+    $('btn-ai-fallback-gemini').addEventListener('click', () => {
+      if (aiRealizeState.running) return;
+      aiRealizeState.mode = 'gemini';
+      updateAiRealizeModeTabsUI();
+      executeHangerRealization();
+    });
 
     $('btn-ai-fallback-studio').addEventListener('click', () => {
       if (aiRealizeState.running) return;
@@ -5117,7 +5546,7 @@
       try { localStorage.setItem(GEMINI_KEY_STORAGE_KEY, k); } catch {}
       $('input-settings-gemini-key').value = k;
       showToast('APIキーを端末に保存しました');
-      if (aiRealizeState.context === 'single_editor') runSingleItemRealizationInEditor();
+      if (aiRealizeState.context === 'single_editor') runDirectApiSingleItemInEditor();
       else executeHangerRealization();
     });
 
@@ -5147,6 +5576,12 @@
     });
 
     $('btn-ai-realize-apply-bg').addEventListener('click', () => {
+      if (aiRealizeState.context === 'hanger' && state.lastRealizedSnapDataUrl) {
+        state.customRoomBg = state.lastRealizedSnapDataUrl;
+        try { localStorage.setItem(CUSTOM_BG_STORAGE_KEY, state.customRoomBg); } catch {}
+        updateRoomBackgroundUI();
+        showToast('実写写真を試着室の背景に設定しました（元に戻すボタンでいつでも戻せます）');
+      }
       $('ai-realize-modal').classList.add('hidden');
     });
 
@@ -6783,16 +7218,23 @@
     // ==================== UI RENDERING ====================
     function updateSortOptions() {
       const sel = $('sort-select');
-      const allowPrice = state.dueOnly || state.categoryFilter === 'wishlist' || state.categoryFilter === 'owned';
+      const allowPrice = state.dueOnly || state.categoryFilter === 'wishlist' || state.categoryFilter === 'owned' || state.categoryFilter === 'sweets';
+      const isSweets = !state.dueOnly && state.categoryFilter === 'sweets';
       const opts = [
         { value: 'date_desc', label: '新しい順' },
         { value: 'date_asc', label: '古い順' }
       ];
+      if (isSweets) {
+        opts.push({ value: 'rating_desc', label: '満足度（★）順' });
+      }
       if (allowPrice) {
         opts.push({ value: 'price_asc', label: '値段が安い順' });
         opts.push({ value: 'price_desc', label: '値段が高い順' });
       }
       if (!allowPrice && (state.sortMode === 'price_asc' || state.sortMode === 'price_desc')) {
+        state.sortMode = 'date_desc';
+      }
+      if (!isSweets && state.sortMode === 'rating_desc') {
         state.sortMode = 'date_desc';
       }
       sel.innerHTML = opts.map(o => `<option value="${o.value}">${o.label}</option>`).join('');
@@ -6810,6 +7252,10 @@
         list = list.filter(r => r.category === state.categoryFilter);
       }
 
+      if (!state.dueOnly && state.categoryFilter === 'sweets' && state.sweetsSceneFilter !== 'all') {
+        list = list.filter(r => (r.sweetsScene || '') === state.sweetsSceneFilter);
+      }
+
       if (state.favOnly) list = list.filter(r => r.favorite);
       if (state.tagFilter && (state.dueOnly || isTagCategory(state.categoryFilter))) {
         list = list.filter(r => (r.tags || []).includes(state.tagFilter));
@@ -6820,6 +7266,7 @@
         list = list.filter(r => {
           const hay = [
             r.title, r.memo, r.brand, r.store, r.author, r.hotel, r.location,
+            r.pairing, r.sweetsScene, r.repeatStatus,
             getCountryName(r.countryCode), r.recipient, r.occasion, r.status,
             ...(r.tags || [])
           ].join(' ').toLowerCase();
@@ -6828,6 +7275,11 @@
       }
 
       list.sort((a, b) => {
+        if (state.sortMode === 'rating_desc') {
+          const ra = Number(a.rating) || 0;
+          const rb = Number(b.rating) || 0;
+          if (rb !== ra) return rb - ra;
+        }
         if (state.sortMode === 'price_asc' || state.sortMode === 'price_desc') {
           const hasA = a.price !== null && a.price !== undefined && a.price !== '' && !isNaN(Number(a.price));
           const hasB = b.price !== null && b.price !== undefined && b.price !== '' && !isNaN(Number(b.price));
@@ -6872,6 +7324,33 @@
         $('travel-country-count').textContent = `記録した国：${visitedCodes.size}カ国`;
       } else {
         $('travel-map-banner').classList.add('hidden');
+      }
+
+      // Sweets summary & scene filter banner
+      if (state.categoryFilter === 'sweets' && !state.dueOnly) {
+        const allSweets = getSweetsItems();
+        const curYm = todayStr().slice(0, 7);
+        const monthCnt = allSweets.filter(s => (s.date || '').startsWith(curYm)).length;
+        const shopCnt = new Set(allSweets.map(s => (s.brand || '').trim()).filter(Boolean)).size;
+        $('sweets-summary-text').textContent = `記録：${allSweets.length}件 · 今月：${monthCnt}個${shopCnt ? ` · お店：${shopCnt}店` : ''}`;
+
+        const sceneOpts = ['all', ...SWEETS_SCENES];
+        $('sweets-scene-chips').innerHTML = sceneOpts.map(sc => {
+          const active = state.sweetsSceneFilter === sc;
+          const label = sc === 'all' ? 'すべて' : sc;
+          return `<button type="button" data-sscene="${escapeHtml(sc)}" class="sweets-scene-chip px-2.5 py-1 rounded-full text-[11px] whitespace-nowrap transition ${
+            active ? 'bg-creamText text-white font-bold shadow-sm' : 'bg-white border border-creamBorder text-taupe font-medium hover:text-creamText'
+          }">${escapeHtml(label)}</button>`;
+        }).join('');
+        $('sweets-scene-chips').querySelectorAll('.sweets-scene-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.sweetsSceneFilter = btn.dataset.sscene;
+            renderAll();
+          });
+        });
+        $('sweets-filter-banner').classList.remove('hidden');
+      } else {
+        $('sweets-filter-banner').classList.add('hidden');
       }
 
       // Sample banner
@@ -6973,6 +7452,20 @@
         metaHtml = `<div class="mt-1.5 flex items-center justify-between gap-1">
           <span class="text-[11px] text-taupe truncate">${escapeHtml(r.author || '')}</span>
           ${r.status ? `<span class="text-[10px] px-1.5 py-0.5 rounded-md bg-sage text-sageText shrink-0">${escapeHtml(r.status)}</span>` : ''}
+        </div>`;
+      } else if (r.category === 'sweets') {
+        const priceStr = formatYen(r.price);
+        const shopPlace = [r.brand, r.location].filter(Boolean).join(' · ');
+        const stars = Number(r.rating) > 0 ? '★'.repeat(Math.min(5, Number(r.rating))) : '';
+        const badgeLabel = (r.repeatStatus && r.repeatStatus !== '記録のみ') ? r.repeatStatus : (r.sweetsScene || '');
+        metaHtml = `<div class="mt-1.5 space-y-0.5">
+          ${shopPlace ? `<p class="text-[11px] text-creamText font-bold truncate">${escapeHtml(shopPlace)}</p>` : ''}
+          <div class="flex items-center flex-wrap gap-1.5">
+            ${stars ? `<span class="text-[10px] text-amber-500 tracking-tight leading-none">${stars}</span>` : ''}
+            ${priceStr ? `<span class="text-[11px] font-bold text-espresso">${priceStr}</span>` : ''}
+            ${badgeLabel ? `<span class="text-[10px] px-1.5 py-0.5 rounded-md bg-cream text-creamText font-medium truncate max-w-[105px]">${escapeHtml(badgeLabel)}</span>` : ''}
+          </div>
+          ${r.pairing ? `<p class="text-[10px] text-taupe truncate">☕ ${escapeHtml(r.pairing)}</p>` : ''}
         </div>`;
       }
 
@@ -7110,28 +7603,40 @@
     }
 
     function toggleDynamicFormFields() {
-      ['wishlist', 'owned', 'gift', 'travel', 'book'].forEach(k => {
+      ['wishlist', 'owned', 'sweets', 'gift', 'travel', 'book'].forEach(k => {
         $(`fields-${k}`).classList.toggle('hidden', state.editingCategory !== k);
       });
       $('btn-search-book').classList.toggle('hidden', state.editingCategory !== 'book');
       $('book-search-results').classList.add('hidden');
 
-      // Travel date range UI toggle
       const isTravel = state.editingCategory === 'travel';
-      $('label-field-date').textContent = isTravel ? '開始日（何日から）' : '日付';
+      const isSweets = state.editingCategory === 'sweets';
+      $('field-title').placeholder = isSweets
+        ? 'おやつ・メニュー名（例：季節の苺ショートケーキ、フィナンシェ）'
+        : 'アイテム名・本のタイトル・出来事など';
+
+      $('label-field-date').textContent = isTravel ? '開始日（何日から）' : (isSweets ? '食べた日' : '日付');
       $('label-field-date').className = isTravel
         ? 'block text-xs font-semibold text-mistText mb-1.5'
-        : 'block text-xs font-semibold text-taupe mb-1.5';
+        : (isSweets ? 'block text-xs font-semibold text-creamText mb-1.5' : 'block text-xs font-semibold text-taupe mb-1.5');
       $('wrap-end-date').classList.toggle('hidden', !isTravel);
       $('wrap-fav-inline').classList.toggle('hidden', isTravel);
       $('wrap-fav-travel').classList.toggle('hidden', !isTravel);
 
       const showTags = isTagCategory(state.editingCategory);
       $('wrap-field-tags').classList.toggle('hidden', !showTags);
+      if (isSweets) {
+        $('label-field-tags').textContent = '#タグ（おやつ分類／スペース区切り・候補タップで追加）';
+        $('field-tags').placeholder = '例：ケーキ 焼き菓子 アフタヌーンティー 手土産';
+      } else {
+        $('label-field-tags').textContent = '#タグ（欲しいもの・持ってるもの共通／スペース区切り）';
+        $('field-tags').placeholder = '例：ジュエリー 北欧 食器 バッグ';
+      }
       if (showTags) renderFormTagSuggestions();
       if (state.editingCategory === 'owned') renderOwnedBrandSuggestions();
+      if (isSweets) renderSweetsShopSuggestions();
 
-      // Auto-enable background cutout for Owned Jewelry (and keep user choice otherwise)
+      // Auto-enable background cutout ONLY for Owned Jewelry (keep off for Sweets so cake/plate photos stay natural!)
       if (!$('field-id').value && !state.currentImageData) {
         $('ar-auto-cutout').checked = (state.editingCategory === 'owned');
       }
@@ -7140,7 +7645,12 @@
 
     function renderFormTagSuggestions() {
       const box = $('form-tag-suggestions');
-      const sharedTags = getSharedTags().slice(0, 16);
+      let pool = getSharedTags(state.editingCategory);
+      if (state.editingCategory === 'sweets') {
+        const merged = new Set([...pool, ...DEFAULT_SWEETS_TAGS]);
+        pool = [...merged];
+      }
+      const sharedTags = pool.slice(0, 16);
       if (sharedTags.length === 0) {
         box.classList.add('hidden');
         return;
@@ -7199,6 +7709,14 @@
         $('field-owned-url').value = record.url || '';
         $('field-author').value = record.author || '';
         $('field-book-status').value = record.status || '読みたい';
+        $('field-sweets-shop').value = record.brand || '';
+        $('field-sweets-scene').value = record.sweetsScene || 'カフェ・イートイン';
+        $('field-sweets-place').value = record.location || '';
+        $('field-sweets-price').value = record.price ?? '';
+        $('field-sweets-pairing').value = record.pairing || '';
+        $('field-sweets-repeat').value = record.repeatStatus || 'また食べたい';
+        $('field-sweets-url').value = record.url || '';
+        renderSweetsRatingStars(record.rating ?? 0);
         $('field-tags').value = (record.tags || []).join(' ');
         $('field-memo').value = record.memo || '';
         state.archiveRawImageSource = record.image || '';
@@ -7212,6 +7730,13 @@
         $('field-end-date').value = '';
         $('field-target-date').value = '';
         setCountryField('');
+        if (state.editingCategory === 'sweets' && state.sweetsSceneFilter !== 'all') {
+          $('field-sweets-scene').value = state.sweetsSceneFilter;
+        } else {
+          $('field-sweets-scene').value = 'カフェ・イートイン';
+        }
+        $('field-sweets-repeat').value = 'また食べたい';
+        renderSweetsRatingStars(5);
         syncFavoriteCheckboxes(false);
         state.archiveRawImageSource = '';
         setImagePreview('', '');
@@ -7387,6 +7912,12 @@
       if (isTagCategory(state.editingCategory)) renderFormTagSuggestions();
     });
     $('field-owned-brand').addEventListener('input', () => renderOwnedBrandSuggestions());
+    $('field-sweets-shop').addEventListener('input', () => renderSweetsShopSuggestions());
+    $('btn-sweets-rating-clear').addEventListener('click', () => renderSweetsRatingStars(0));
+    $('btn-sweets-quick-add').addEventListener('click', () => {
+      state.categoryFilter = 'sweets';
+      openEditorModal(null);
+    });
 
     $('btn-archive-cutout').addEventListener('click', () => openCutoutAdjustModal('archive'));
     $('btn-ar-overlay-cutout').addEventListener('click', () => openCutoutAdjustModal('archive'));
@@ -7502,11 +8033,21 @@
         record.price = $('field-owned-price').value !== '' ? Number($('field-owned-price').value) : null;
         record.store = $('field-owned-store').value.trim();
         record.url = $('field-owned-url').value.trim();
+      } else if (cat === 'sweets') {
+        record.brand = $('field-sweets-shop').value.trim();
+        record.sweetsScene = $('field-sweets-scene').value;
+        record.location = $('field-sweets-place').value.trim();
+        record.price = $('field-sweets-price').value !== '' ? Number($('field-sweets-price').value) : null;
+        record.pairing = $('field-sweets-pairing').value.trim();
+        record.repeatStatus = $('field-sweets-repeat').value;
+        record.rating = Number($('field-sweets-rating').value) || 0;
+        record.url = $('field-sweets-url').value.trim();
       }
 
       try {
         await saveRecordToStore(record);
         if (cat === 'owned' && record.brand) await rememberBrandInHistory('owned', record.brand);
+        if (cat === 'sweets' && record.brand) await rememberBrandInHistory('sweets', record.brand);
         closeEditorModal();
         showToast(existingId ? '記録を更新しました' : '記録を保存しました');
       } catch (err) {
@@ -7633,6 +8174,23 @@
             ${r.author ? `<div class="flex justify-between"><span class="text-taupe">著者</span><span class="font-semibold text-espresso">${escapeHtml(r.author)}</span></div>` : ''}
             ${r.status ? `<div class="flex justify-between"><span class="text-taupe">ステータス</span><span class="font-semibold text-sageText">${escapeHtml(r.status)}</span></div>` : ''}
           </div>`;
+      } else if (r.category === 'sweets') {
+        const stars = Number(r.rating) > 0 ? ('★'.repeat(Math.min(5, Number(r.rating))) + '☆'.repeat(Math.max(0, 5 - Number(r.rating)))) : '';
+        extraHtml = `
+          <div class="p-4 rounded-2xl bg-cream/65 border border-creamBorder space-y-2 text-xs">
+            ${r.brand ? `<div class="flex justify-between gap-2"><span class="text-taupe shrink-0">お店・ブランド</span><span class="font-bold text-espresso text-right">${escapeHtml(r.brand)}</span></div>` : ''}
+            ${r.location ? `<div class="flex justify-between gap-2"><span class="text-taupe shrink-0">エリア・店舗</span><span class="font-semibold text-espresso text-right">${escapeHtml(r.location)}</span></div>` : ''}
+            ${r.sweetsScene ? `<div class="flex justify-between gap-2"><span class="text-taupe shrink-0">シーン</span><span class="font-semibold text-creamText text-right">${escapeHtml(r.sweetsScene)}</span></div>` : ''}
+            ${stars ? `<div class="flex justify-between gap-2"><span class="text-taupe shrink-0">満足度</span><span class="font-bold text-amber-500 tracking-wider">${stars}</span></div>` : ''}
+            ${r.repeatStatus ? `<div class="flex justify-between gap-2"><span class="text-taupe shrink-0">リピートメモ</span><span class="px-2 py-0.5 rounded-full bg-white text-creamText font-bold text-[11px]">${escapeHtml(r.repeatStatus)}</span></div>` : ''}
+            ${r.pairing ? `<div class="flex justify-between gap-2"><span class="text-taupe shrink-0">合わせた飲み物</span><span class="font-semibold text-espresso text-right">☕ ${escapeHtml(r.pairing)}</span></div>` : ''}
+            ${r.price ? `<div class="flex justify-between gap-2"><span class="text-taupe shrink-0">価格</span><span class="font-bold text-espresso">${formatYen(r.price)}</span></div>` : ''}
+            ${r.url ? `<a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 pt-1 text-creamText font-bold underline"><i data-lucide="external-link" class="w-3.5 h-3.5"></i>お店・商品の参考ページを開く</a>` : ''}
+          </div>
+          <button id="btn-sweets-copy-to-gift" type="button" class="w-full py-2.5 px-4 rounded-full bg-peach/70 text-peachText border border-peach text-xs font-bold hover:bg-peach transition flex items-center justify-center gap-1.5">
+            <i data-lucide="gift" class="w-3.5 h-3.5"></i>
+            <span>このおやつを「GIFTS（贈りもの候補）」にも登録する</span>
+          </button>`;
       }
 
       const headerDate = r.category === 'travel'
@@ -7708,6 +8266,26 @@
           $('detail-modal').classList.add('hidden');
           switchWorld('closet', 'jewelry');
           showToast(`Jewelry（案 ${state.activeJewelrySlot}）に配置しました`);
+        });
+      }
+      const copyGiftBtn = $('btn-sweets-copy-to-gift');
+      if (copyGiftBtn) {
+        copyGiftBtn.addEventListener('click', () => {
+          $('detail-modal').classList.add('hidden');
+          openEditorModal({
+            id: '',
+            category: 'gift',
+            title: `${r.brand ? r.brand + ' ' : ''}${r.title}`,
+            date: todayStr(),
+            favorite: r.favorite,
+            recipient: '',
+            occasion: '手土産・プチギフト',
+            price: r.price ?? null,
+            url: r.url || '',
+            image: r.image || '',
+            memo: r.memo ? `【おやつ記録より】${r.memo}` : (r.location ? `購入エリア：${r.location}` : '')
+          });
+          $('editor-modal-title').textContent = 'おやつから贈りもの候補に追加';
         });
       }
 
@@ -7984,6 +8562,26 @@
           memo: '芍薬モチーフのデザインが本当に綺麗。毎日大切に身につけたい。',
           image: SAMPLE_JEWELRY_IMAGES.pivoineRing,
           updatedAt: Date.now() - 1500,
+          isSample: true
+        },
+        {
+          id: 'sample_sweets_1',
+          category: 'sweets',
+          title: 'ストロベリーショートケーキ',
+          date: todayStr(),
+          favorite: true,
+          brand: 'HARBS',
+          sweetsScene: 'カフェ・イートイン',
+          location: '丸の内',
+          price: 1100,
+          pairing: 'アールグレイ',
+          repeatStatus: 'また食べたい',
+          rating: 5,
+          url: '',
+          tags: ['ケーキ', 'カフェ'],
+          memo: 'ふわふわのスポンジと甘さ控えめの生クリーム、大粒の苺が絶品。紅茶との相性もぴったり！',
+          image: SAMPLE_SWEETS_IMAGE,
+          updatedAt: Date.now() - 1750,
           isSample: true
         },
         {
