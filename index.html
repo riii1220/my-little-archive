@@ -746,16 +746,20 @@
               <option value="outer">アウター</option>
               <option value="bag">バッグ</option>
               <option value="shoes">シューズ</option>
+              <option value="goods">小物（マフラー・帽子など）</option>
             </select>
           </div>
           <div id="wrap-cl-subtype">
             <label for="cl-field-subtype" class="block text-xs font-bold text-taupe mb-1">丈感・タイプ（倍率に反映）</label>
             <select id="cl-field-subtype" class="w-full px-3 py-2.5 rounded-2xl bg-white border border-roseBorder text-xs font-medium text-espresso focus:outline-none focus:border-roseBrown">
-              <option value="">標準</option>
+              <option value="">標準（自動判定）</option>
               <option value="short">ショート丈・ジャケット</option>
               <option value="long">ロング丈・コート・マキシ</option>
               <option value="pumps">パンプス・ミュール・ローファー</option>
               <option value="boots">ショートブーツ・ブーツ</option>
+              <option value="muffler">マフラー・ストール・ティペット</option>
+              <option value="hat">帽子・ベレー・カチューシャ</option>
+              <option value="small_acc">手袋・ベルト・日傘・ミニ小物</option>
             </select>
           </div>
         </div>
@@ -886,7 +890,7 @@
       <div class="flex items-center justify-between px-5 py-3.5 border-b border-roseBorder shrink-0">
         <div>
           <h3 class="font-display text-sm font-bold text-cocoa">試着室に掛けるアイテムを選ぶ</h3>
-          <p class="text-[11px] text-taupe">タップで追加・解除できます（服3点＋バッグ4点＋靴2点まで自動配置）</p>
+          <p class="text-[11px] text-taupe">タップで追加・解除できます（服・小物・バッグ・靴・ジュエリーを自動配置）</p>
         </div>
         <button id="btn-close-hanger-picker" type="button" class="px-3.5 py-1.5 rounded-full bg-cocoa text-white text-xs font-bold">完了</button>
       </div>
@@ -1586,6 +1590,7 @@
       outer:   { label: 'アウター' },
       bag:     { label: 'バッグ' },
       shoes:   { label: 'シューズ' },
+      goods:   { label: '小物' },
       jewelry: { label: 'ジュエリー' }
     };
 
@@ -1921,6 +1926,42 @@
           <circle cx="122" cy="86" r="1.4" fill="#ECE6EA" opacity="0.8"/>
           <circle cx="86" cy="126" r="1.4" fill="#ECE6EA" opacity="0.8"/>
           <circle cx="116" cy="112" r="1.4" fill="#ECE6EA" opacity="0.8"/>
+        </svg>`),
+
+      cashmereMuffler: svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 230">
+          <defs>
+            <linearGradient id="cmf1" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#F5E4E8"/>
+              <stop offset="55%" stop-color="#E8CDD4"/>
+              <stop offset="100%" stop-color="#D7B5BE"/>
+            </linearGradient>
+            <linearGradient id="cmf2" x1="0" y1="0" x2="0.8" y2="1">
+              <stop offset="0%" stop-color="#FAF0F2"/>
+              <stop offset="60%" stop-color="#EED7DD"/>
+              <stop offset="100%" stop-color="#DEC0C8"/>
+            </linearGradient>
+          </defs>
+          <!-- Back draped tail -->
+          <path d="M54 32 L96 34 L104 190 L58 190 Z" fill="url(#cmf1)" stroke="#C6A3AC" stroke-width="1.4" stroke-linejoin="round"/>
+          <!-- Back fringes -->
+          <g stroke="#C6A3AC" stroke-width="1.5" stroke-linecap="round">
+            <line x1="62" y1="190" x2="61" y2="208"/><line x1="69" y1="190" x2="69" y2="210"/>
+            <line x1="76" y1="190" x2="76" y2="209"/><line x1="83" y1="190" x2="84" y2="210"/>
+            <line x1="90" y1="190" x2="91" y2="208"/><line x1="98" y1="190" x2="99" y2="207"/>
+          </g>
+          <!-- Front overlapping tail -->
+          <path d="M28 28 L74 30 L78 174 L24 172 Z" fill="url(#cmf2)" stroke="#C8A6AF" stroke-width="1.5" stroke-linejoin="round"/>
+          <!-- Soft folded neck loop -->
+          <path d="M26 28 C26 10 100 10 100 30 C100 44 74 48 52 46 C32 44 26 38 26 28 Z" fill="url(#cmf2)" stroke="#C6A3AC" stroke-width="1.5"/>
+          <path d="M36 28 Q63 36 90 27" fill="none" stroke="#C8A6AF" stroke-width="1.3"/>
+          <!-- Front fringes -->
+          <g stroke="#C8A6AF" stroke-width="1.5" stroke-linecap="round">
+            <line x1="28" y1="172" x2="26" y2="192"/><line x1="35" y1="173" x2="34" y2="194"/>
+            <line x1="43" y1="173" x2="43" y2="193"/><line x1="51" y1="173" x2="51" y2="194"/>
+            <line x1="59" y1="174" x2="60" y2="193"/><line x1="67" y1="174" x2="68" y2="194"/>
+            <line x1="74" y1="174" x2="75" y2="191"/>
+          </g>
         </svg>`)
     };
 
@@ -2229,6 +2270,18 @@
     function getJewelryItems() {
       return state.records.filter(r => r.category === 'owned');
     }
+    function getJewelryAsClosetItems() {
+      return getJewelryItems().map(j => ({
+        ...j,
+        closetCat: 'jewelry',
+        _isJewelry: true,
+        seasons: Array.isArray(j.seasons) && j.seasons.length > 0 ? j.seasons : ['通年'],
+        color: j.color || (j.tags || []).join(' / ')
+      }));
+    }
+    function getAllWardrobeItems() {
+      return [...getClosetItems(), ...getJewelryAsClosetItems()];
+    }
     function getJewelrySlotDoc(slotIdx) {
       const id = `jewelry_slot_${slotIdx}`;
       return state.records.find(r => r.id === id) || { id, category: 'jewelry_slot', slotIndex: slotIdx, itemIds: [], positions: {} };
@@ -2266,6 +2319,11 @@
       if (item.closetCat === 'dress') {
         if (/ミニ|mini/.test(t)) return 'short';
         return 'long';
+      }
+      if (item.closetCat === 'goods') {
+        if (/マフラー|ストール|ショール|スカーフ|ティペット|スヌード|ネックウォーマー|muffler|stole|scarf|shawl|tippet/.test(t)) return 'muffler';
+        if (/帽|ハット|キャップ|ベレー|キャスケット|バケット|ビーニー|カチューシャ|ヘアバンド|イヤーマフ|hat|cap|beret|beanie|headband|earmuff/.test(t)) return 'hat';
+        return 'small_acc';
       }
       return '';
     }
@@ -2387,27 +2445,36 @@
         subType = /コート|ロング|トレンチ|\bcoat\b|\blong\b/i.test(text) ? 'long' : 'short';
       } else if (/スカート|パンツ|デニム|キュロット|\bskirt\b|\bpants\b|\btrousers\b/i.test(text)) {
         closetCat = 'bottoms';
-      } else if (/バッグ|バニティ|トート|ショルダー|ポーチ|\bbag\b|\bvanity\b|\btote\b/i.test(text)) {
+      } else if (/バッグ|バニティ|トート|ショルダー|\bbag\b|\bvanity\b|\btote\b/i.test(text)) {
         closetCat = 'bag';
       } else if (/ブーツ|パンプス|サンダル|ミュール|ローファー|スニーカー|\bboots?\b|\bpumps\b|\bshoes\b|\bmules?\b/i.test(text)) {
         closetCat = 'shoes';
         subType = /ブーツ|ブーティ|\bboots?\b/i.test(text) ? 'boots' : 'pumps';
-      } else if (/カーディガン|ニット|ブラウス|シャツ|トップス|プルオーバー|カットソー|\bcardigan\b|\bknit\b|\bblouse\b|\bshirt\b|\btop\b/i.test(text)) {
+      } else if (/マフラー|ストール|ショール|スカーフ|ティペット|スヌード|ネックウォーマー|\bmuffler\b|\bstole\b|\bscarf\b|\bshawl\b|\btippet\b/i.test(text)) {
+        closetCat = 'goods';
+        subType = 'muffler';
+      } else if (/帽子|ハット|キャップ|ベレー|キャスケット|ビーニー|ニット帽|カチューシャ|ヘアバンド|イヤーマフ|\bhat\b|\bcap\b|\bberet\b|\bbeanie\b|\bheadband\b|\bearmuffs?\b/i.test(text)) {
+        closetCat = 'goods';
+        subType = 'hat';
+      } else if (/カーディガン|ニット(?!(?:帽|キャップ|ビーニー|マフラー|ストール|スヌード|グローブ|手袋))|ブラウス|シャツ|トップス|プルオーバー|カットソー|\bcardigan\b|\bknit\b(?!\s*(?:hat|cap|beanie|muffler|scarf|gloves?))|\bblouse\b|\bshirt\b|\btop\b/i.test(text)) {
         closetCat = 'tops';
+      } else if (/手袋|グローブ|アームウォーマー|ベルト|日傘|折りたたみ傘|晴雨兼用|サングラス|メガネ|ポーチ|シュシュ|バレッタ|ヘアクリップ|チャーム|\bgloves?\b|\bbelt\b|\bumbrella\b|\bparasol\b|\bsunglasses\b|\bpouch\b|\bhair\s*clip\b/i.test(text)) {
+        closetCat = 'goods';
+        subType = 'small_acc';
       }
 
       // 4. Season tags inference
       const seasons = new Set();
-      if (/ファー|ウール|カシミヤ|ダウン|裏起毛|タートル|winter|fur|wool|velour|ベロア|ツイード|tweed/i.test(text)) {
+      if (/ファー|ウール|カシミヤ|ダウン|裏起毛|タートル|マフラー|ストール|ティペット|スヌード|手袋|グローブ|イヤーマフ|ニット帽|ベレー|winter|fur|wool|cashmere|velour|ベロア|ツイード|tweed|muffler/i.test(text)) {
         seasons.add('秋'); seasons.add('冬');
       }
-      if (/半袖|ノースリーブ|キャミ|リネン|サンダル|uv|シアー|summer|linen|sleeveless/i.test(text)) {
+      if (/半袖|ノースリーブ|キャミ|リネン|サンダル|日傘|麦わら|ストローハット|uv|シアー|summer|linen|sleeveless|parasol/i.test(text)) {
         seasons.add('春'); seasons.add('夏');
       }
-      if (/カーディガン|ブラウス|シャツ|トレンチ|デニム|パンプス|spring|autumn/i.test(text)) {
+      if (/カーディガン|ブラウス|シャツ|トレンチ|デニム|パンプス|スカーフ|spring|autumn/i.test(text)) {
         seasons.add('春'); seasons.add('秋');
       }
-      if (closetCat === 'bag') seasons.add('通年');
+      if (closetCat === 'bag' || (closetCat === 'goods' && subType !== 'muffler' && seasons.size === 0)) seasons.add('通年');
       if (seasons.size === 0) { seasons.add('春'); seasons.add('秋'); }
 
       // 5. Price extraction
@@ -3514,6 +3581,8 @@
         case 'tops':    return 'h-[62%] w-auto max-w-[84%]';
         case 'bag':     return 'h-[47%] w-auto max-w-[74%]';
         case 'shoes':   return sub === 'boots' ? 'h-[50%] w-auto max-w-[76%]' : 'h-[38%] w-auto max-w-[74%]';
+        case 'goods':   return sub === 'muffler' ? 'h-[64%] w-auto max-w-[80%]' : (sub === 'hat' ? 'h-[45%] w-auto max-w-[76%]' : 'h-[42%] w-auto max-w-[72%]');
+        case 'jewelry': return 'h-[48%] w-auto max-w-[76%]';
         default:        return 'h-[70%] w-auto max-w-[85%]';
       }
     }
@@ -3565,12 +3634,7 @@
 
       // Filter & Sort
       const wearMap = getWearCountMap();
-      const jewelryAsCloset = getJewelryItems().map(j => ({
-        ...j,
-        closetCat: 'jewelry',
-        _isJewelry: true,
-        color: (j.tags || []).join(' / ')
-      }));
+      const jewelryAsCloset = getJewelryAsClosetItems();
       let list = state.closetCatFilter === 'jewelry'
         ? [...jewelryAsCloset]
         : (state.closetCatFilter === 'all' ? [...allCloset, ...jewelryAsCloset] : allCloset.filter(i => i.closetCat === state.closetCatFilter));
@@ -3631,7 +3695,7 @@
         $('closet-grid').querySelectorAll('.cl-quick-fav').forEach(btn => {
           btn.addEventListener('click', async (e) => {
             e.stopPropagation();
-            const item = allCloset.find(x => x.id === btn.dataset.favClid);
+            const item = state.records.find(x => x.id === btn.dataset.favClid);
             if (!item) return;
             await saveRecordToStore({ ...item, favorite: !item.favorite, updatedAt: Date.now() });
           });
@@ -4336,6 +4400,13 @@
       showToast('標準の試着室背景に戻しました');
     });
 
+    function isHangingClosetItem(item) {
+      if (!item) return false;
+      if (item.closetCat === 'bag' || item.closetCat === 'shoes' || item.closetCat === 'jewelry') return false;
+      if (item.closetCat === 'goods') return inferGarmentSubType(item) === 'muffler';
+      return true;
+    }
+
     // True-to-life relative garment height % on the 4:5 fitting room stage
     function getHangerStageHeightPct(item) {
       const sub = inferGarmentSubType(item);
@@ -4346,6 +4417,12 @@
         case 'tops':    return 23.5;
         case 'bag':     return 12.2;
         case 'shoes':   return sub === 'boots' ? 14.2 : 9.6;
+        case 'goods':   return sub === 'muffler' ? 25.0 : (sub === 'hat' ? 11.8 : 10.2);
+        case 'jewelry': {
+          const jt = `${item.title || ''} ${(item.tags || []).join(' ')}`.toLowerCase();
+          if (/ネックレス|ペンダント|チョーカー|necklace|pendant|choker/.test(jt)) return 9.6;
+          return 7.4;
+        }
         default:        return 26.0;
       }
     }
@@ -4362,15 +4439,37 @@
         ];
         return { ...bagSpots[zoneIdx % bagSpots.length], anchor: 'bottom', z: 18 + zoneIdx };
       }
+      if (item.closetCat === 'jewelry') {
+        // Center mirror vanity console & illuminated display shelves for jewelry
+        const jewelrySpots = [
+          { x: 39.8, y: 59.8 }, // Center mirror vanity console (center-right)
+          { x: 30.2, y: 59.8 }, // Center mirror vanity console (center-left)
+          { x: 48.0, y: 59.8 }, // Center mirror vanity console (far right)
+          { x: 22.8, y: 59.8 }, // Center mirror vanity console (far left)
+          { x: 10.2, y: 35.5 }, // Top LED shelf
+          { x: 10.2, y: 52.5 }  // Middle LED shelf
+        ];
+        return { ...jewelrySpots[zoneIdx % jewelrySpots.length], anchor: 'bottom', z: 26 + zoneIdx };
+      }
+      if (item.closetCat === 'goods' && !isHangingClosetItem(item)) {
+        // Vanity console & illuminated shelves for hats, gloves, belts, hair accessories, etc.
+        const goodsSpots = [
+          { x: 44.5, y: 59.8 }, // Center mirror vanity console (right)
+          { x: 26.2, y: 59.8 }, // Center mirror vanity console (left)
+          { x: 10.2, y: 69.5 }, // Lower LED shelf
+          { x: 10.2, y: 52.5 }  // Middle LED shelf
+        ];
+        return { ...goodsSpots[zoneIdx % goodsSpots.length], anchor: 'bottom', z: 20 + zoneIdx };
+      }
       if (item.closetCat === 'shoes') {
         // Polished Calacatta marble floor below console
         const shoeSpots = [
           { x: 32.5, y: 89.2 },
           { x: 47.5, y: 90.2 }
         ];
-        return { ...shoeSpots[zoneIdx % shoeSpots.length], anchor: 'bottom', z: 22 + zoneIdx };
+        return { ...shoeSpots[zoneIdx % shoeSpots.length], anchor: 'bottom', z: 24 + zoneIdx };
       }
-      // Hanging garments on the 3 champagne-oak wall pegs on the right fluted dusty-rose velvet wall!
+      // Hanging garments & mufflers on the 3 champagne-oak wall pegs on the right fluted dusty-rose velvet wall!
       const hookSpots = [
         { x: 66.5, y: 33.5 },
         { x: 79.0, y: 33.5 },
@@ -4378,7 +4477,8 @@
       ];
       const spot = hookSpots[zoneIdx % hookSpots.length];
       const extraOffset = zoneIdx >= 3 ? (zoneIdx - 2) * 3.5 : 0;
-      return { x: Math.min(93, spot.x - extraOffset), y: spot.y, anchor: 'top', z: 12 + zoneIdx };
+      const baseZ = item.closetCat === 'goods' ? 15 : 12;
+      return { x: Math.min(93, spot.x - extraOffset), y: spot.y, anchor: 'top', z: baseZ + zoneIdx };
     }
 
     function renderHangerView() {
@@ -4397,17 +4497,19 @@
       });
 
       const slotDoc = getHangerSlotDoc(state.activeSlot);
-      const closetMap = new Map(getClosetItems().map(i => [i.id, i]));
+      const closetMap = new Map(getAllWardrobeItems().map(i => [i.id, i]));
       const items = (slotDoc.itemIds || []).map(id => closetMap.get(id)).filter(Boolean);
       const savedPos = slotDoc.positions || {};
 
       const layer = $('hanger-items-layer');
-      let hangIdx = 0, bagIdx = 0, shoeIdx = 0;
+      let hangIdx = 0, bagIdx = 0, shoeIdx = 0, goodsShelfIdx = 0, jewelryIdx = 0;
 
       layer.innerHTML = items.map(item => {
         let zIdx = 0;
         if (item.closetCat === 'bag') zIdx = bagIdx++;
         else if (item.closetCat === 'shoes') zIdx = shoeIdx++;
+        else if (item.closetCat === 'jewelry') zIdx = jewelryIdx++;
+        else if (item.closetCat === 'goods' && !isHangingClosetItem(item)) zIdx = goodsShelfIdx++;
         else zIdx = hangIdx++;
 
         const defPos = getDefaultStagePlacement(item, zIdx);
@@ -4416,7 +4518,7 @@
         const isBottomAnchor = pos.anchor === 'bottom';
         const shadowCls = item.closetCat === 'shoes'
           ? 'garment-floor-shadow'
-          : (item.closetCat === 'bag' ? 'garment-shelf-shadow' : 'garment-hanging-shadow');
+          : (!isHangingClosetItem(item) ? 'garment-shelf-shadow' : 'garment-hanging-shadow');
 
         // Subtle marble floor reflection under shoes
         const floorRefl = item.closetCat === 'shoes' && item.image
@@ -4525,13 +4627,13 @@
     // Reorder hanging garments left-to-right across the 3 wall hooks
     $('btn-hanger-reorder').addEventListener('click', async () => {
       const slotDoc = getHangerSlotDoc(state.activeSlot);
-      const closetMap = new Map(getClosetItems().map(i => [i.id, i]));
+      const closetMap = new Map(getAllWardrobeItems().map(i => [i.id, i]));
       const ids = [...(slotDoc.itemIds || [])];
       const hangIndices = [];
       const hangIds = [];
       ids.forEach((id, idx) => {
         const it = closetMap.get(id);
-        if (it && it.closetCat !== 'bag' && it.closetCat !== 'shoes') {
+        if (it && isHangingClosetItem(it)) {
           hangIndices.push(idx);
           hangIds.push(id);
         }
@@ -4586,7 +4688,7 @@
     // Export Hanger Composite as High-Res PNG Image (100% in-app 1-tap download)
     async function renderHangerCompositeDataUrl(W = 1080, H = 1350) {
       const slotDoc = getHangerSlotDoc(state.activeSlot);
-      const closetMap = new Map(getClosetItems().map(i => [i.id, i]));
+      const closetMap = new Map(getAllWardrobeItems().map(i => [i.id, i]));
       const items = (slotDoc.itemIds || []).map(id => closetMap.get(id)).filter(Boolean);
       const savedPos = slotDoc.positions || {};
 
@@ -4605,11 +4707,13 @@
         ctx.fillRect(0, 0, W, H);
       }
 
-      let hangIdx = 0, bagIdx = 0, shoeIdx = 0;
+      let hangIdx = 0, bagIdx = 0, shoeIdx = 0, goodsShelfIdx = 0, jewelryIdx = 0;
       const drawList = items.map(item => {
         let zIdx = 0;
         if (item.closetCat === 'bag') zIdx = bagIdx++;
         else if (item.closetCat === 'shoes') zIdx = shoeIdx++;
+        else if (item.closetCat === 'jewelry') zIdx = jewelryIdx++;
+        else if (item.closetCat === 'goods' && !isHangingClosetItem(item)) zIdx = goodsShelfIdx++;
         else zIdx = hangIdx++;
         const defPos = getDefaultStagePlacement(item, zIdx);
         const pos = savedPos[item.id] ? { ...defPos, ...savedPos[item.id] } : defPos;
@@ -4686,11 +4790,31 @@
         });
       });
 
-      let list = getClosetItems();
+      let list = getAllWardrobeItems();
       if (state.hangerPickerCat !== 'all') list = list.filter(i => i.closetCat === state.hangerPickerCat);
 
       if (list.length === 0) {
-        $('hanger-picker-grid').innerHTML = '<p class="col-span-3 text-center text-xs text-taupe py-8">クローゼットに該当する服がありません</p>';
+        if (state.hangerPickerCat === 'jewelry') {
+          $('hanger-picker-grid').innerHTML = `
+            <div class="col-span-3 text-center py-8 px-4 space-y-3">
+              <p class="text-xs text-taupe">まだジュエリーが登録されていません</p>
+              <div class="flex flex-wrap justify-center gap-2">
+                <button id="btn-hpicker-new-jewelry" type="button" class="px-4 py-2 rounded-full bg-roseSoft text-roseBrown border border-roseBorder text-xs font-bold">＋ ジュエリーを新規登録</button>
+                <button id="btn-hpicker-sample-jewelry" type="button" class="px-4 py-2 rounded-full bg-cocoa text-white text-xs font-bold shadow-sm">✨ サンプルを入れて試す</button>
+              </div>
+            </div>`;
+          $('btn-hpicker-new-jewelry')?.addEventListener('click', () => {
+            $('hanger-picker-modal').classList.add('hidden');
+            state.categoryFilter = 'owned';
+            openEditorModal(null);
+          });
+          $('btn-hpicker-sample-jewelry')?.addEventListener('click', async () => {
+            await loadJewelrySampleItems(false);
+            renderHangerPickerModal();
+          });
+        } else {
+          $('hanger-picker-grid').innerHTML = '<p class="col-span-3 text-center text-xs text-taupe py-8">クローゼットに該当するアイテムがありません</p>';
+        }
         return;
       }
 
@@ -4702,7 +4826,7 @@
             active ? 'bg-roseSoft/70 border-roseBrown ring-2 ring-roseBrown/30' : 'bg-white border-roseBorder'
           }">
             <div class="relative aspect-[3/4] rounded-xl bg-[#F6F3F4] flex items-center justify-center p-1.5 overflow-hidden">
-              ${item.image ? `<img src="${escapeHtml(item.image)}" alt="" class="${sizeCls} object-contain" />` : ''}
+              ${item.image ? `<img src="${escapeHtml(item.image)}" alt="" class="${sizeCls} object-contain" />` : `<i data-lucide="${item.closetCat === 'jewelry' ? 'gem' : 'shirt'}" class="w-6 h-6 text-muted"></i>`}
               ${active ? `<span class="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-cocoa text-white text-[10px] font-bold flex items-center justify-center">✓</span>` : ''}
             </div>
             <p class="text-[10px] font-bold text-cocoa truncate mt-1.5">${escapeHtml(item.brand || '')}</p>
@@ -4717,6 +4841,7 @@
           renderHangerPickerModal();
         });
       });
+      lucide.createIcons();
     }
 
     $('btn-hanger-pick').addEventListener('click', openHangerPickerModal);
@@ -4734,6 +4859,8 @@
       const outer = items.find(i => i.closetCat === 'outer');
       const bag = items.find(i => i.closetCat === 'bag');
       const shoes = items.find(i => i.closetCat === 'shoes');
+      const goodsList = items.filter(i => i.closetCat === 'goods');
+      const jewelryList = items.filter(i => i.closetCat === 'jewelry');
 
       const parts = [];
 
@@ -4779,6 +4906,31 @@
         parts.push(`<img src="${escapeHtml(shoes.image)}" alt="" style="left:52%; bottom:1%; height:${shoeH}; transform:translateX(-50%); z-index:11;" class="absolute w-auto max-w-[42%] object-contain drop-shadow-sm" />`);
       }
 
+      let mufIdx = 0, hatIdx = 0, accIdx = 0;
+      goodsList.slice(0, 3).forEach((gItem) => {
+        if (!gItem.image) return;
+        const gSub = inferGarmentSubType(gItem);
+        if (gSub === 'muffler') {
+          const rightPct = 2 + mufIdx * 10;
+          parts.push(`<img src="${escapeHtml(gItem.image)}" alt="" style="right:${rightPct}%; top:4%; height:27%; z-index:13;" class="absolute w-auto max-w-[34%] object-contain drop-shadow-sm" />`);
+          mufIdx++;
+        } else if (gSub === 'hat') {
+          const leftPct = 20 + hatIdx * 14;
+          parts.push(`<img src="${escapeHtml(gItem.image)}" alt="" style="left:${leftPct}%; top:1%; height:15%; transform:translateX(-50%); z-index:13;" class="absolute w-auto max-w-[32%] object-contain drop-shadow-sm" />`);
+          hatIdx++;
+        } else {
+          const topPct = 50 + accIdx * 16;
+          parts.push(`<img src="${escapeHtml(gItem.image)}" alt="" style="left:3%; top:${topPct}%; height:15%; z-index:13;" class="absolute w-auto max-w-[30%] object-contain drop-shadow-sm" />`);
+          accIdx++;
+        }
+      });
+
+      jewelryList.slice(0, 3).forEach((jItem, jIdx) => {
+        if (!jItem.image) return;
+        const topPct = 20 + jIdx * 13;
+        parts.push(`<img src="${escapeHtml(jItem.image)}" alt="" style="left:4%; top:${topPct}%; height:11.5%; z-index:14;" class="absolute w-auto max-w-[26%] object-contain drop-shadow-sm" />`);
+      });
+
       return `<div class="relative w-full h-full select-none pointer-events-none">${parts.join('')}</div>`;
     }
 
@@ -4797,7 +4949,7 @@
         !isMonth ? 'font-bold text-roseBrown' : 'font-medium text-taupe hover:text-cocoa'
       }`;
 
-      const closetMap = new Map(getClosetItems().map(i => [i.id, i]));
+      const closetMap = new Map(getAllWardrobeItems().map(i => [i.id, i]));
       const logMap = new Map(getOutfitLogs().map(l => [l.date, l]));
       const today = todayStr();
 
@@ -4963,11 +5115,11 @@
     }
 
     function renderCalendarModalContent() {
-      const closetItems = getClosetItems();
+      const closetItems = getAllWardrobeItems();
       const closetMap = new Map(closetItems.map(i => [i.id, i]));
 
       const collage = renderFullBodyOutfitCollageHtml(state.calEditingItemIds, closetMap);
-      $('cal-modal-preview').innerHTML = collage || '<span class="text-[11px] text-muted">下からお洋服を選んでください</span>';
+      $('cal-modal-preview').innerHTML = collage || '<span class="text-[11px] text-muted">下からアイテムを選んでください</span>';
 
       $('cal-picker-cats').innerHTML = Object.entries(CLOSET_CATS).map(([k, v]) => {
         const active = state.calPickerCat === k;
@@ -4993,7 +5145,7 @@
             selected ? 'bg-roseSoft border-roseBrown ring-2 ring-roseBrown/30' : 'bg-white border-roseBorder'
           }">
             <div class="relative aspect-[3/4] rounded-lg bg-[#F6F3F4] flex items-center justify-center p-1 overflow-hidden">
-              ${item.image ? `<img src="${escapeHtml(item.image)}" alt="" class="${sizeCls} object-contain" />` : ''}
+              ${item.image ? `<img src="${escapeHtml(item.image)}" alt="" class="${sizeCls} object-contain" />` : `<i data-lucide="${item.closetCat === 'jewelry' ? 'gem' : 'shirt'}" class="w-5 h-5 text-muted"></i>`}
               ${selected ? '<span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-cocoa text-white text-[9px] font-bold flex items-center justify-center">✓</span>' : ''}
             </div>
             <p class="text-[10px] font-bold text-cocoa truncate mt-1">${escapeHtml(item.title)}</p>
@@ -5012,6 +5164,7 @@
           renderCalendarModalContent();
         });
       });
+      lucide.createIcons();
     }
 
     document.querySelectorAll('.cal-load-slot-btn').forEach(btn => {
@@ -6240,6 +6393,13 @@
           price: 23500, purchaseMonth: '2026-11', seasons: ['秋', '冬'], favorite: true,
           image: SAMPLE_GARMENT_IMAGES.blackShortBoots, url: '', memo: 'ヒールのビジューが後ろ姿まで可愛い。',
           updatedAt: now - 1000, isSample: true
+        },
+        {
+          id: 'cl_sample_11', category: 'closet_item', closetCat: 'goods', subType: 'muffler',
+          brand: 'Her lip to', title: 'Cashmere Blend Fringe Muffler', color: 'ローズピンク',
+          price: 13500, purchaseMonth: '2026-12', seasons: ['秋', '冬'], favorite: true,
+          image: SAMPLE_GARMENT_IMAGES.cashmereMuffler, url: '', memo: '顔まわりが明るく見える絶妙なくすみローズピンクのマフラー。',
+          updatedAt: now - 1050, isSample: true
         }
       ];
 
@@ -6247,7 +6407,7 @@
         { d: '03', ids: ['cl_sample_4', 'cl_sample_5', 'cl_sample_6', 'cl_sample_9'], memo: '表参道ランチ' },
         { d: '06', ids: ['cl_sample_1', 'cl_sample_2', 'cl_sample_7', 'cl_sample_9'], memo: 'カフェ巡り' },
         { d: '10', ids: ['cl_sample_5', 'cl_sample_6', 'cl_sample_8', 'cl_sample_10'], memo: 'オフィス＆ディナー' },
-        { d: '13', ids: ['cl_sample_3', 'cl_sample_2', 'cl_sample_8', 'cl_sample_10'], memo: '冬のポップアップへ' },
+        { d: '13', ids: ['cl_sample_3', 'cl_sample_2', 'cl_sample_11', 'cl_sample_8', 'cl_sample_10'], memo: '冬のポップアップへ' },
         { d: '17', ids: ['cl_sample_1', 'cl_sample_6', 'cl_sample_7', 'cl_sample_9'], memo: 'ショッピング' },
         { d: '20', ids: ['cl_sample_4', 'cl_sample_2', 'cl_sample_8', 'cl_sample_10'], memo: 'アフタヌーンティー' }
       ].map((o, idx) => ({
@@ -7226,6 +7386,10 @@
               <i data-lucide="gem" class="w-3.5 h-3.5"></i>
               <span>手元ステージ（Jewelry 案${state.activeJewelrySlot}）につける</span>
             </button>
+            <button id="btn-owned-send-to-hanger" type="button" class="w-full py-2.5 px-4 rounded-full bg-white text-cocoa border border-roseBorder text-xs font-bold shadow-sm hover:bg-roseSoft transition flex items-center justify-center gap-1.5">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-roseBrown"></i>
+              <span>試着室（Hanger 案${state.activeSlot}）に並べる</span>
+            </button>
           </div>`;
       } else if (r.category === 'gift') {
         extraHtml = `
@@ -7343,6 +7507,15 @@
           $('detail-modal').classList.add('hidden');
           switchWorld('closet', 'jewelry');
           showToast(`Jewelry（案 ${state.activeJewelrySlot}）に配置しました`);
+        });
+      }
+      const sendHangerBtn = $('btn-owned-send-to-hanger');
+      if (sendHangerBtn) {
+        sendHangerBtn.addEventListener('click', async () => {
+          await toggleItemInActiveHangerSlot(r.id, true);
+          $('detail-modal').classList.add('hidden');
+          switchWorld('closet', 'hanger');
+          showToast(`試着室（コーデ案 ${state.activeSlot}）に並べました`);
         });
       }
       const copyGiftBtn = $('btn-sweets-copy-to-gift');
